@@ -59,6 +59,10 @@ number. Other `#N` tokens become findings. A letter or underscore immediately
 after the digit run makes the token hashtag-like and excludes it from this rule
 family. All quoted hash forms remain untouched and unflagged.
 
+## Fiscal periods and body review
+
+The body report uses `flapol.capitalization.fiscal-year-range-label` for the automatic capitalization in `Fiscal Year 2026-27`. It returns `flapol.usage.fiscal-year-range-required`, `flapol.usage.rev-dr-credential-review` and `flapol.usage.city-of-capitalization` as advisory findings. Use the supplied original offsets and keep the suggestions for editorial review. All four rules preserve quotations and literals.
+
 ## Public officeholder base
 
 The package includes a deliberately narrow public identity book for Florida's
@@ -249,5 +253,5 @@ hard-protected.
 
 ## Versioning
 
-The current API version is alpha `0.1.0a14`. Consumers must pin a released tag
+The current API version is alpha `0.1.0a17`. Consumers must pin a released tag
 or commit. Floating `main` is not a production dependency.

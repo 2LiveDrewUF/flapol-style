@@ -168,7 +168,7 @@ public-officeholder-base:
   contexts: [identity-context]
   protected_regions: not_applicable
   caller_context: explicit_as_of_date
-  notes: State legislative terms have dated snapshots, source-derived aliases and exact-identity familiar-name preferences.
+  notes: State legislative terms have dated snapshots, including the Nov. 20, 2026 House resignations, source-derived aliases and exact-identity familiar-name preferences.
   implementations: [python/flapol_style/data/officeholders.json, python/flapol_style/data/officeholder_name_preferences.json, python/flapol_style/officeholders.py, scripts/refresh_officeholder_book.py]
 unauthorized-bold-removal:
   documented: true
@@ -482,10 +482,14 @@ legal-intervenor-review:
   protected_regions: required
 city-of-capitalization-review:
   documented: true
-  detected: false
+  detected: true
+  detection_mode: contextual
   auto_fix: false
-  contexts: [main]
+  contexts:
+  - main
   protected_regions: required
+  implementations:
+  - python/flapol_style/usage.py
 adverse-vote-tally-review:
   documented: true
   detected: false
@@ -523,3 +527,29 @@ single-quote-protection:
   contexts: [main, headline, presentation]
   protected_regions: required
   implementations: [python/flapol_style/protected.py]
+rev-dr-credential-review:
+  documented: true
+  detected: true
+  detection_mode: python
+  auto_fix: false
+  contexts:
+  - main
+  protected_regions: required
+  implementations:
+  - python/flapol_style/usage.py
+fiscal-year-range-label:
+  documented: true
+  detected: true
+  detection_mode: python
+  auto_fix: true
+  contexts: [main]
+  protected_regions: required
+  implementations: [python/flapol_style/usage.py]
+fiscal-year-range-required:
+  documented: true
+  detected: true
+  detection_mode: python
+  auto_fix: false
+  contexts: [main]
+  protected_regions: required
+  implementations: [python/flapol_style/usage.py]

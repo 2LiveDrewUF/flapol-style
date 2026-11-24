@@ -4,6 +4,11 @@ This project follows semantic versioning. Release tags use a `v` prefix; the
 Python distribution exposes the corresponding PEP 440 version without that
 prefix.
 
+## 0.1.0a17 — 2026-11-23
+
+- Capitalize Fiscal Year before a consecutive compact year range in body narration. Return advisory findings for single fiscal years, Rev. Dr. credentials and City of within running copy.
+- Date the House District 111 and 112 vacancies from Nov. 20. Earlier lookups retain David Borrero and Alex Rizo. Senate District 39 remains vacant.
+
 ## 0.1.0a16 — 2026-11-19
 
 - Preserve word-form percentages at the start of a body sentence, paragraph,

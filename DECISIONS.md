@@ -456,3 +456,19 @@ look tidier than it was.
   existing numeral-plus-percent rule has its own trigger.
 - Evidence: tests/test_mechanics.py covers no-op openers, continuation,
   protected spans, source offsets and replay.
+
+## D-030 — Date the HD 111 and HD 112 vacancies
+
+- Drew confirmed on Nov. 23 that David Borrero and Alex Rizo resigned their
+  House seats effective Nov. 20 to run for SD 39. Use Nov. 20 as the first
+  vacant date for both seats. Preserve the Nov. 4–19 roster for dated copy.
+- The elections records verify candidacy. Drew supplied the effective dates.
+  SD 39 remains vacant until a successor takes office. A later roster refresh
+  must reconcile a changed occupant against the effective date before using
+  it in dated lookups.
+
+## D-031 — Admit four body rules for a17
+
+The Nov. 18 Florida Politics style review and owner clarifications established the four body rules. Drew approved their release on Nov. 23 after the interim comparison on 204 captured articles.
+
+Use Fiscal Year before a consecutive compact range such as 2026-27. Ask an editor to verify single-year fiscal references, the earned degree and relevance of Rev. Dr., and capitalized City of within narration. Preserve exact captions and proper names at review. All four rules protect quotations and literals.

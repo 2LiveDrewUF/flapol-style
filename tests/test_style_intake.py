@@ -205,13 +205,75 @@ class IntakeTests(unittest.TestCase):
         source = "A helpful intervener calmed the argument."
         self.assertEqual(self.assert_rendering(source, source).findings, ())
 
-    def test_city_of_and_vote_outcome_findings_are_held_out_of_a10(self):
+    def test_city_of_is_advisory_and_vote_tally_stays_held(self):
         source = "They asked the City of Naples. The board voted 1-4 against it."
         r = self.assert_rendering(source, source)
-        self.assertEqual(r.findings, ())
-        for source in ["City of Naples officials spoke.", "The board voted 4-1 against it.",
+        self.assertEqual([f.rule_id for f in r.findings], ["flapol.usage.city-of-capitalization"])
+        self.assertEqual(source[r.findings[0].start:r.findings[0].end], "City of")
+        for source in ["News briefs\n\nCity of Naples officials spoke.", "City of Naples officials spoke.", "The board voted 4-1 against it.",
                        "The vote failed 1-4.", '“The board voted 1-4 against it.”']:
             self.assertEqual(self.assert_rendering(source, source).findings, ())
+
+    def test_fiscal_year_capitalization_requires_an_explicit_compact_range(self):
+        source = "The city manager discussed fiscal year 2026-27. FY 2026-27 begins in July."
+        result = self.assert_rendering(
+            source, "The City Manager discussed Fiscal Year 2026-27. FY 2026-27 begins in July."
+        )
+        self.assertEqual(result.findings, ())
+        fiscal = next(change for change in result.changes
+                      if change.rule_id == "flapol.capitalization.fiscal-year-range-label")
+        self.assertEqual((fiscal.before, fiscal.after), ("fiscal year", "Fiscal Year"))
+        self.assertFalse(fiscal.speech_preserving)
+        for source in [
+            "They will meet during the fiscal year that begins July 1.",
+            "The report covers the upcoming fiscal year and earlier fiscal years.",
+            "The state's fiscal year runs from July 1 to June 30.",
+            "The budget is due before the 2026-27 fiscal year begins.",
+            "The report covers fiscal year 2026-2027.",
+            "The report covers fiscal year 2026–27.",
+            "The report covers fiscal year 2026- 27.",
+            "The report covers fiscal year 2026-28.",
+            "The report covers fiscal year 2026-27-2.",
+            '"The report covers fiscal year 2026-27."',
+            '“The report covers fiscal year 2026-27.”',
+            '“The report covers fiscal year 2026-27',
+            '`fiscal year 2026-27`',
+            '[report](https://example.test/fiscal%20year%202026-27)',
+        ]:
+            with self.subTest(source=source):
+                self.assertEqual(self.assert_rendering(source, source).findings, ())
+
+    def test_fiscal_year_single_number_requests_both_years(self):
+        source = "The city manager discussed fiscal year 2026. The FY 2026 plan is due."
+        result = self.assert_rendering(
+            source, "The City Manager discussed fiscal year 2026. The FY 2026 plan is due."
+        )
+        self.assertEqual([f.found for f in result.findings], ["fiscal year 2026", "FY 2026"])
+        for finding in result.findings:
+            self.assertEqual(finding.rule_id, "flapol.usage.fiscal-year-range-required")
+            self.assertEqual(finding.action, "FLAG")
+            self.assertEqual(source[finding.source_start:finding.source_end], finding.found)
+            self.assertIn("starts or ends", finding.suggestion)
+        for source in ['"The report covers fiscal year 2026."', '“FY 2026”',
+                       '“FY 2026', '`fiscal year 2026`',
+                       'The report covers FY 2026 through 2027.',
+                       'They approved a fiscal year 2026 to 2027 budget.']:
+            with self.subTest(source=source):
+                self.assertEqual(self.assert_rendering(source, source).findings, ())
+
+    def test_rev_dr_flags_credential_review_without_editing(self):
+        source = "A city manager met the Rev. Dr. Jane Smith."
+        result = self.assert_rendering(source, "A City Manager met the Rev. Dr. Jane Smith.")
+        self.assertEqual(len(result.findings), 1)
+        finding = result.findings[0]
+        self.assertEqual(finding.rule_id, "flapol.usage.rev-dr-credential-review")
+        self.assertEqual(source[finding.source_start:finding.source_end], "Rev. Dr.")
+        for source in ["The Rev. Jane Smith spoke.", "Dr. Jane Smith spoke.",
+                       '"The Rev. Dr. Jane Smith spoke."', '“The Rev. Dr. Jane Smith spoke.”',
+                       '“The Rev. Dr. Jane Smith', '`the Rev. Dr. Jane Smith`',
+                       '[link](https://example.test/Rev.%20Dr.)']:
+            with self.subTest(source=source):
+                self.assertEqual(self.assert_rendering(source, source).findings, ())
 
     def test_new_word_forms_and_title_case_protection(self):
         self.assert_rendering("They re-scoped the pre-construction plan and are re-scoping it.",

@@ -70,6 +70,32 @@ class OfficeholderBookTests(unittest.TestCase):
             )
             self.assertEqual(districts, list(range(1, seat_count + 1)))
 
+    def test_sd39_candidates_leave_the_house_on_november_20(self):
+        group_id = "florida-state-legislature"
+        before = load_officeholder_group(group_id, as_of=date(2026, 11, 19))
+        after = load_officeholder_group(group_id, as_of=date(2026, 11, 20))
+        names = {"David Borrero", "Alex Rizo"}
+        self.assertEqual({r["name"] for r in before["entries"] if r["name"] in names}, names)
+        self.assertFalse(names.intersection(r["name"] for r in after["entries"]))
+        self.assertEqual(len(after["entries"]), 157)
+        self.assertEqual({r["id"] for r in after["vacancies"]},
+                         {"fl-house-111", "fl-house-112", "fl-senate-39"})
+        self.assertEqual(before["valid_through"], "2026-11-19")
+        self.assertEqual(after["valid_from"], "2026-11-20")
+
+    def test_state_refresh_preserves_midterm_boundary_and_rejects_obsolete_members(self):
+        book = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+        current = load_officeholder_group("florida-state-legislature", as_of=date(2026, 11, 23))
+        old = load_officeholder_group("florida-state-legislature", as_of=date(2026, 11, 19))
+        old["verified_as_of"] = "2026-11-24"
+        with self.assertRaisesRegex(ValueError, "adjudicate the effective date"):
+            REFRESH["update_state_legislature"](book, old)
+        current.update(valid_from="2026-11-04", verified_as_of="2026-11-24")
+        history = list(book["previous_groups"])
+        REFRESH["update_state_legislature"](book, current)
+        self.assertEqual(current["valid_from"], "2026-11-20")
+        self.assertEqual(book["previous_groups"], history)
+
     def test_state_legislature_changes_on_november_4(self):
         before = load_officeholder_group(
             "florida-state-legislature", as_of=date(2026, 11, 3)
@@ -272,6 +298,14 @@ class OfficeholderBookTests(unittest.TestCase):
         self.assertEqual(names("Porras, Juan Carlos")[0], "Juan Carlos Porras")
         with self.assertRaisesRegex(ValueError, "unrecognized nickname structure"):
             names('Leek, Thomas J. "Tom')
+
+    def test_house_refresh_recognizes_explicit_vacancy_and_pending_seat(self):
+        entries, vacancies = REFRESH["parse_florida_house"](
+            "<p>Vacant — District: 111</p><p>Pending Election — District: 112</p>"
+        )
+        self.assertEqual(entries, [])
+        self.assertEqual([(r["district"], r["status"]) for r in vacancies],
+                         [(111, "vacant"), (112, "pending-election")])
 
     def test_state_refresh_rejects_duplicate_districts_even_with_correct_totals(self):
         book = json.loads(DATA_PATH.read_text(encoding="utf-8"))

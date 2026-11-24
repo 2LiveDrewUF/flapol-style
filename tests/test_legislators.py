@@ -529,6 +529,16 @@ class LegislatorStyleTests(unittest.TestCase):
         self.assertEqual(len(result.findings), 1)
         self.assertIn("as a Representative", result.findings[0].suggestion)
 
+    def test_house_resignations_end_title_normalization_on_effective_date(self):
+        for name in ("Alex Rizo", "David Borrero"):
+            source = f"Representative {name} spoke."
+            self.assertEqual(apply_main_style(source, officeholder_as_of=date(2026, 11, 19)),
+                             f"Rep. {name} spoke.")
+            after = apply_main_style_with_report(source, officeholder_as_of=date(2026, 11, 20))
+            self.assertEqual(after.text, source)
+            self.assertFalse(after.changes)
+            self.assertTrue(after.findings)
+
     def test_legacy_call_without_identity_date_does_not_infer_a_mode(self):
         self.assertEqual(
             apply_main_style("Representative Darren Soto spoke."),

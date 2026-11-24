@@ -9,6 +9,7 @@ from .reporting import EditingSession, Finding, RuleSpec
 
 
 _AUTHORITY = "Florida Politics owner ruling 2026-11-11"
+_NOV_18_OWNER_AUTHORITY = "Florida Politics owner clarification 2026-11-18"
 _NUMBERED_BILL_RULE = RuleSpec(
     "flapol.usage.numbered-bill-abbreviation",
     "Florida Politics owner ruling 2026-11-19; archive audit 2026-11-19",
@@ -35,6 +36,18 @@ _CORPORATE_SUFFIX_RE = re.compile(
     r",?[ \t]+(?P<suffix>Inc\.|LLC|L\.L\.C\.)"
     r"(?![\w.])"
 )
+_REV_DR_RE = re.compile(r"\bRev\.[ \t]+Dr\.(?!\w)")
+_CITY_OF_RE = re.compile(r"\bCity of(?=[ \t]+[A-Z][A-Za-z’'-]+\b)")
+_FISCAL_YEAR_RANGE_LABEL_RE = re.compile(
+    r"(?<![\w-])fiscal year(?=[ \t]+(?P<start>[1-9][0-9]{3})-"
+    r"(?P<end>[0-9]{2})(?![\w/–—-]|\.[0-9]|[ \t]*[-–—/][ \t]*[0-9]))",
+    re.IGNORECASE,
+)
+_FISCAL_YEAR_SINGLE_RE = re.compile(
+    r"(?<![\w-])(?:fiscal year|FY)[ \t]+[1-9][0-9]{3}"
+    r"(?![\w/–-]|\.[0-9]|[ \t]*[-–—/][ \t]*[0-9]|[ \t]+(?:to|through)[ \t]+[0-9])",
+    re.IGNORECASE,
+)
 _STREET_TOKEN = r"(?:[A-Z][A-Za-zÀ-ÖØ-öø-ÿ’'.-]*|\d{1,3}(?:st|nd|rd|th)|de|la|del|of|the)"
 _ADDRESS_RE = re.compile(
     rf"(?<![\w$#.,-])\d{{1,6}}[A-Za-z]?[ \t]+"
@@ -59,6 +72,13 @@ def _address_replacement(match: re.Match[str], text: str) -> str | None:
             + _ADDRESS_FORMS[match.group("kind")])
 
 
+def _fiscal_year_label(match: re.Match[str], _text: str) -> str | None:
+    start_year = int(match.group("start"))
+    if (start_year + 1) % 100 == int(match.group("end")):
+        return "Fiscal Year"
+    return None
+
+
 def apply_usage_rules_to_session(session: EditingSession) -> None:
     def no_party(match: re.Match[str], _text: str) -> str | None:
         # A title-cased noun can be part of a formal document name.
@@ -81,6 +101,11 @@ def apply_usage_rules_to_session(session: EditingSession) -> None:
                  "AP addresses; Florida Politics owner confirmation 2026-11-11"),
         _ADDRESS_RE,
         _address_replacement,
+    )
+    session.replace_pattern(
+        RuleSpec("flapol.capitalization.fiscal-year-range-label", _NOV_18_OWNER_AUTHORITY),
+        _FISCAL_YEAR_RANGE_LABEL_RE,
+        _fiscal_year_label,
     )
 
 
@@ -127,4 +152,21 @@ def usage_flags_for_session(session: EditingSession) -> tuple[Finding, ...]:
                 and visible(match.start(), match.end())):
             flag("flapol.usage.corporate-designator", start, end,
                  "Omit unless needed to distinguish the legal entity")
+    for match in _REV_DR_RE.finditer(text):
+        if visible(match.start(), match.end()):
+            flag("flapol.usage.rev-dr-credential-review", match.start(), match.end(),
+                 "Verify the doctorate was earned and is relevant to the story",
+                 authority=_NOV_18_OWNER_AUTHORITY)
+    for match in _CITY_OF_RE.finditer(text):
+        prefix = text[:match.start()].rstrip(" \t")
+        if visible(match.start(), match.end()) and prefix and prefix[-1] not in ".!?\r\n":
+            flag("flapol.usage.city-of-capitalization", match.start(), match.end(),
+                 "Use city of in ordinary copy. Preserve an exact caption or proper name.",
+                 authority=_NOV_18_OWNER_AUTHORITY)
+    for match in _FISCAL_YEAR_SINGLE_RE.finditer(text):
+        if visible(match.start(), match.end()):
+            flag("flapol.usage.fiscal-year-range-required", match.start(), match.end(),
+                 "Confirm whether the stated year starts or ends the fiscal period. "
+                 "Supply both years in Fiscal Year YYYY-YY form.",
+                 authority=_NOV_18_OWNER_AUTHORITY)
     return tuple(findings)

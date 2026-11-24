@@ -418,14 +418,12 @@ def parse_florida_house(page: str) -> tuple[list[dict[str, object]], list[dict[s
         )
 
     plain_page = clean_markup(page)
-    pending = sorted(
-        {
-            int(value)
-            for value in re.findall(
-                r"Pending Election\s+—\s+District:\s*(\d+)", plain_page
-            )
-        }
-    )
+    open_seats = {
+        (int(district), status)
+        for status, district in re.findall(
+            r"\b(Pending Election|Vacant)\s+—\s+District:\s*(\d+)", plain_page
+        )
+    }
     vacancies = [
         {
             "id": f"fl-house-{district}",
@@ -433,10 +431,10 @@ def parse_florida_house(page: str) -> tuple[list[dict[str, object]], list[dict[s
             "level": "state",
             "chamber": "house",
             "district": district,
-            "status": "pending-election",
+            "status": "vacant" if status == "Vacant" else "pending-election",
             "source_id": STATE_HOUSE_SOURCE,
         }
-        for district in pending
+        for district, status in sorted(open_seats)
     ]
     return sorted(entries, key=lambda item: item["district"]), vacancies
 
@@ -517,6 +515,16 @@ def state_legislature_group(
 
 def update_state_legislature(book: dict[str, object], group: dict[str, object]) -> None:
     current = next(row for row in book["groups"] if row["id"] == STATE_LEGISLATURE_ID)
+    # The source pages describe a term, but a midterm succession has its own
+    # effective date. A lagging page must not restore a resigned member.
+    if (current.get("valid_from") or "") > group["valid_from"]:
+        def occupants(snapshot):
+            return {row["id"]: row["source_name"] for row in snapshot["entries"]}
+
+        if (group["verified_as_of"] < current["verified_as_of"]
+                or occupants(current) != occupants(group)):
+            raise ValueError("adjudicate the effective date of the state roster before refreshing")
+        group["valid_from"] = current["valid_from"]
     if current.get("valid_from") != group["valid_from"]:
         book.setdefault("previous_groups", []).insert(0, current)
     book["groups"][book["groups"].index(current)] = group

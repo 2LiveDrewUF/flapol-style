@@ -95,7 +95,8 @@ corroborate the forms; they do not grant additional automatic behavior.
   or expands NPA and does not invent an unmentioned third-party group.
 - Corporate designators are ordinarily omitted, but their removal can erase a
   legal distinction. Only findings are implemented in a10. Legal intervener,
-  internal City of and the narrow adverse vote-tally findings remain local.
+  internal City of and the narrow adverse vote-tally findings were held in a10.
+  The Nov. 23 ruling below admits the City of finding.
 
 Every new automatic rule above has `speech_preserving=False`; literals and
 uncertain structures remain protected. The existing President/Vice President
@@ -281,6 +282,14 @@ The Nov. 8, 2028, staleness gate is a backstop.
 Special elections, resignations, deaths and other changes can require an
 earlier refresh.
 
+Effective Nov. 20, 2026, House Districts 111 (David Borrero) and 112 (Alex
+Rizo) are vacant. The Florida Politics owner confirmed both effective dates
+on Nov. 23. The Division of Elections records establish the SD 39 candidacies
+of [Borrero](https://dos.elections.myflorida.com/candidates/CanDetail.asp?account=93328)
+and [Rizo](https://dos.elections.myflorida.com/candidates/CanDetail.asp?account=93330).
+The effective dates come from the owner's confirmation. The House directory
+still listed both at review. Earlier as-of dates retain both House identities.
+
 The Nov. 5, 2026, Florida Politics owner guidance omits middle initials from
 primary names in the refreshed state roster. The roster preserves the
 chambers' names for provenance and derives aliases with and without sourced
@@ -372,3 +381,7 @@ structure remain protected.
 | Headline sentence case | Florida Politics owner ruling, 2026-08-16. Imported title-case headlines are decapitalized through the explicit headline API, with protected text and proper nouns preserved. |
 | Body-copy `US` to `U.S.` | AP baseline and Florida Politics main-guide usage, confirmed for the protected main processor on Aug. 16, 2026. |
 | `Chairman` or `Chairwoman` to `Chair` | Florida Politics main-guide gender-neutral title form, confirmed for the protected main processor on Aug. 16, 2026. |
+
+## Fiscal-year labels and contextual review
+
+The Nov. 18 Florida Politics style review and owner clarifications established the four body rules. Drew approved their release on Nov. 23 after the interim comparison on 204 captured articles. See D-031 for scope and examples.
