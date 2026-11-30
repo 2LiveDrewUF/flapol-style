@@ -6,7 +6,12 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from flapol_style import apply_main_style, apply_main_style_with_report
+from flapol_style import (
+    apply_headline_style,
+    apply_main_style,
+    apply_main_style_with_report,
+    apply_presentation_style,
+)
 from flapol_style.capitalization import (
     find_capitalization_flags,
     load_capitalization_rules,
@@ -166,6 +171,87 @@ class CapitalizationTests(unittest.TestCase):
             normalize_capitalization('“The general election is next.”'),
             '“The General Election is next.”',
         )
+
+    def test_chief_of_staff_titles_in_body_copy(self):
+        cases = (
+            ("former agency chief of staff", "former agency Chief of Staff"),
+            ("served as chief of staff", "served as Chief of Staff"),
+            ("former AHCA chief of staff", "former AHCA Chief of Staff"),
+            ("former Agency for Health Care Administration Chief Of Staff",
+             "former Agency for Health Care Administration Chief of Staff"),
+            ("chief of staff at AHCA", "Chief of Staff at AHCA"),
+            ("deputy chief of staff Jane Smith", "Deputy Chief of Staff Jane Smith"),
+            ("The chief of staff’s office", "The Chief of Staff’s office"),
+            ("The deputy Chief of Staff's office", "The Deputy Chief of Staff's office"),
+            ("[chief of staff](https://example.test)", "[Chief of Staff](https://example.test)"),
+        )
+        for source, expected in cases:
+            with self.subTest(source=source):
+                result = apply_main_style_with_report(source)
+                self.assertEqual(result.text, expected)
+                self.assertEqual(result.findings, ())
+                self.assertEqual(len(result.changes), 1)
+                change = result.changes[0]
+                title = ("deputy-chief-of-staff-title" if "deputy" in source
+                         else "chief-of-staff-title")
+                self.assertEqual(change.rule_id, f"flapol.capitalization.{title}")
+                self.assertEqual(change.action, "AUTO_FIX")
+                self.assertEqual(change.authority, "Florida Politics owner ruling 2026-11-30")
+                self.assertEqual(source[change.source_start:change.source_end], change.before)
+                self.assertEqual(expected[change.source_start:change.source_end], change.after)
+                self.assertFalse(change.speech_preserving)
+                self.assertEqual(apply_main_style_with_report(expected).changes, ())
+
+    def test_chief_of_staff_changes_keep_original_offsets_after_earlier_edit(self):
+        source = "A long-time aide and the deputy chief of staff arrived."
+        result = apply_main_style_with_report(source)
+        self.assertEqual(result.text, "A longtime aide and the Deputy Chief of Staff arrived.")
+        change = result.changes[-1]
+        self.assertEqual(change.source_start, source.index("deputy"))
+        self.assertEqual(change.working_start, change.source_start - 1)
+
+    def test_chief_of_staff_skips_ambiguous_compounds_and_partial_titles(self):
+        for source in (
+            "The chief of staff development spoke.",
+            "The chief of staff training works at another office.",
+            "The chief of staff scheduling spoke to the Joint Chiefs of Staff.",
+            "The chief of staffing and chief of staff-like applicant.",
+            "The chief and staff spoke.",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(apply_main_style_with_report(source).text, source)
+
+    def test_chief_of_staff_protects_quotes_and_literals(self):
+        for source in (
+            '"The deputy chief of staff spoke."',
+            "'The chief of staff spoke.'",
+            "‘The deputy chief of staff spoke.’",
+            "“The chief of staff spoke.”",
+            "“The chief of staff spoke.",
+            '"The deputy chief of staff spoke.',
+            "`chief of staff`",
+            "```text\nchief of staff\n```",
+            "```text\ndeputy chief of staff",
+            "[example](<chief of staff>)",
+            "https://example.test/chief%20of%20staff",
+            "chief.of.staff@example.test",
+            "> The deputy chief of staff\nspoke with the chief of staff.",
+        ):
+            with self.subTest(source=source):
+                result = apply_main_style_with_report(source)
+                self.assertEqual(result.text, source)
+                self.assertEqual(result.changes, ())
+                self.assertEqual(result.findings, ())
+        source = "> The chief of staff spoke.\n\nThe deputy chief of staff replied."
+        self.assertEqual(
+            apply_main_style(source),
+            "> The chief of staff spoke.\n\nThe Deputy Chief of Staff replied.",
+        )
+
+    def test_chief_of_staff_rule_is_body_only(self):
+        source = "The chief of staff spoke"
+        self.assertEqual(apply_headline_style(source), source)
+        self.assertEqual(apply_presentation_style(source), source)
 
     def test_pro_tempore_office_titles_are_capitalized_in_body_copy(self):
         source = (

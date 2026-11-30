@@ -196,6 +196,14 @@ capitalization. The two rules are explicitly classified
 The a9 processor already preserved supplied capitals. This ruling adds
 normalization of lowercase and mixed-case versions of the two full titles.
 
+Drew's Nov. 30, 2026, owner ruling establishes `Chief of Staff` and
+`Deputy Chief of Staff` in body narration, including standalone and former
+references. The complete titles are matched without requiring agency or
+officeholder identity. The rule skips ambiguous continuations such as
+`chief of staff development` and `chief of staff training`. It preserves
+Markdown block quotations and uses the ordinary literal and direct-quotation
+protections. Both rule IDs set `speech_preserving=False`.
+
 ## Presentation bolding
 
 Florida Politics owner rulings on Aug. 18, 2026, establish body-copy bolding as

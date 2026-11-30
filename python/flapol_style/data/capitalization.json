@@ -1,6 +1,20 @@
 {
   "automatic_exact": [
     {
+      "id": "chief-of-staff-title",
+      "from": "chief of staff",
+      "to": "Chief of Staff",
+      "authority": "Florida Politics owner ruling 2026-11-30",
+      "speech_preserving": false
+    },
+    {
+      "id": "deputy-chief-of-staff-title",
+      "from": "deputy chief of staff",
+      "to": "Deputy Chief of Staff",
+      "authority": "Florida Politics owner ruling 2026-11-30",
+      "speech_preserving": false
+    },
+    {
       "id": "speaker-pro-tempore-title",
       "from": "speaker pro tempore",
       "to": "Speaker Pro Tempore",

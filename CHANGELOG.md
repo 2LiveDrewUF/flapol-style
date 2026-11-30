@@ -4,6 +4,12 @@ This project follows semantic versioning. Release tags use a `v` prefix; the
 Python distribution exposes the corresponding PEP 440 version without that
 prefix.
 
+## 0.1.0a18 — 2026-11-30
+
+- Capitalize `Chief of Staff` and `Deputy Chief of Staff` in body narration,
+  including former and standalone references. Preserve quotations, literals
+  and ambiguous staff-function compounds.
+
 ## 0.1.0a17 — 2026-11-23
 
 - Capitalize Fiscal Year before a consecutive compact year range in body narration. Return advisory findings for single fiscal years, Rev. Dr. credentials and City of within running copy.

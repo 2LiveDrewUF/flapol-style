@@ -2,7 +2,7 @@
 
 ## Status
 
-Active. The public deterministic style kit is at `v0.1.0a17`. Consumers manage
+Active. The public deterministic style kit is at `v0.1.0a18`. Consumers manage
 their own adoption.
 
 ## Ownership and placement

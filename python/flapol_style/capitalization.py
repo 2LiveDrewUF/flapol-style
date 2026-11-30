@@ -12,6 +12,16 @@ from .titles import FULL_NAME_DISPLAY_PATTERN
 
 
 _DATA_PATH = Path(__file__).with_name("data") / "capitalization.json"
+_CHIEF_OF_STAFF_IDS = {"chief-of-staff-title", "deputy-chief-of-staff-title"}
+# These words can form a compound with "staff", making the title uncertain.
+_STAFF_FUNCTION_SUFFIX = (
+    r"(?![ \t]+(?:development|training|recruitment|retention|scheduling|"
+    r"services|operations)\b)"
+)
+# Preserve explicit Markdown block quotes and their paragraph continuations.
+_MARKDOWN_QUOTE_RE = re.compile(
+    r"(?m)^[ \t]*>[^\n]*(?:\n(?![ \t]*\r?$)[^\n]+)*"
+)
 _JURISDICTION_TOKEN = r"[A-Z][A-Za-zÀ-ÖØ-öø-ÿ'’\-]+"
 _NON_JURISDICTION_PREFIXES = (
     "A|An|Any|City|County|Each|Every|Federal|Local|Many|Most|Municipal|No|"
@@ -43,10 +53,13 @@ def _exact_patterns() -> tuple[tuple[re.Pattern[str], dict[str, str]], ...]:
         reverse=True,
     )
     for record in records:
+        suffix = (
+            _STAFF_FUNCTION_SUFFIX if record["id"] in _CHIEF_OF_STAFF_IDS else ""
+        )
         compiled.append(
             (
                 re.compile(
-                    rf"(?<![\w-]){re.escape(record['from'])}(?![\w-])",
+                    rf"(?<![\w-]){re.escape(record['from'])}(?![\w-]){suffix}",
                     re.IGNORECASE,
                 ),
                 record,
@@ -107,7 +120,16 @@ _FOLLOWED_BY_FULL_NAME_RE = re.compile(
 
 
 def apply_capitalization_rules_to_session(session: EditingSession) -> None:
+    quote_blocks = tuple(_MARKDOWN_QUOTE_RE.finditer(session.text))
     for pattern, record in _EXACT_PATTERNS:
+        replacement = record["to"]
+        if record["id"] in _CHIEF_OF_STAFF_IDS:
+            def chief_of_staff_replacement(match: re.Match[str], _text: str) -> str | None:
+                if any(block.start() <= match.start() < block.end() for block in quote_blocks):
+                    return None
+                return record["to"]
+
+            replacement = chief_of_staff_replacement
         session.replace_pattern(
             RuleSpec(
                 rule_id=f"flapol.capitalization.{record['id']}",
@@ -115,7 +137,7 @@ def apply_capitalization_rules_to_session(session: EditingSession) -> None:
                 speech_preserving=record.get("speech_preserving", False),
             ),
             pattern,
-            record["to"],
+            replacement,
         )
     for pattern, record in _BEFORE_NAME_PATTERNS:
         def before_name_replacement(match: re.Match[str], text: str) -> str | None:

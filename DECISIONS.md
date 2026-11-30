@@ -472,3 +472,13 @@ look tidier than it was.
 The Nov. 18 Florida Politics style review and owner clarifications established the four body rules. Drew approved their release on Nov. 23 after the interim comparison on 204 captured articles.
 
 Use Fiscal Year before a consecutive compact range such as 2026-27. Ask an editor to verify single-year fiscal references, the earned degree and relevance of Rev. Dr., and capitalized City of within narration. Preserve exact captions and proper names at review. All four rules protect quotations and literals.
+
+## D-032 — Capitalize Chief of Staff in narration
+
+Drew's Nov. 30, 2026, Florida Politics ruling uses `Chief of Staff` and
+`Deputy Chief of Staff` in body narration, including former and standalone
+references. Apply the complete title with its `of` lowercase. The stable
+`flapol.capitalization.chief-of-staff-title` and
+`flapol.capitalization.deputy-chief-of-staff-title` rules are `AUTO_FIX` with
+`speech_preserving=False`. Ambiguous staff-function compounds, quotations
+(including Markdown block quotes) and literals remain protected.

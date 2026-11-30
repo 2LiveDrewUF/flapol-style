@@ -236,6 +236,9 @@ ambiguous open speech fails closed. See `QUOTE_POLICY.md` and D-028.
 The main-body title forms `Speaker Pro Tempore` and `President Pro Tempore`
 are normalized only in narration. Their registry records explicitly set
 `speech_preserving=False`.
+The complete `Chief of Staff` and `Deputy Chief of Staff` titles use the same
+classification in body narration and skip Markdown block quotations and
+ambiguous continuations such as `chief of staff development`.
 An automatic rule may enter a balanced quotation only when its `RuleSpec` is
 explicitly marked `speech_preserving=True`. Markdown link destinations, URLs,
 email addresses, inline code and fenced code remain hard-protected from all
@@ -253,5 +256,5 @@ hard-protected.
 
 ## Versioning
 
-The current API version is alpha `0.1.0a17`. Consumers must pin a released tag
+The current API version is alpha `0.1.0a18`. Consumers must pin a released tag
 or commit. Floating `main` is not a production dependency.
