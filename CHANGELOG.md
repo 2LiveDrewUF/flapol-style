@@ -4,7 +4,7 @@ This project follows semantic versioning. Release tags use a `v` prefix; the
 Python distribution exposes the corresponding PEP 440 version without that
 prefix.
 
-## Unreleased
+## 0.1.0a19 — 2026-12-11
 
 - Correct the HD 111 and HD 112 vacancy date to April 5, 2027. David
   Borrero and Alex Rizo remain sitting representatives through April 4.

@@ -258,5 +258,5 @@ hard-protected.
 
 ## Versioning
 
-The current API version is alpha `0.1.0a18`. Consumers must pin a released tag
+The current API version is alpha `0.1.0a19`. Consumers must pin a released tag
 or commit. Floating `main` is not a production dependency.

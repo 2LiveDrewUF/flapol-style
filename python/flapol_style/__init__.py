@@ -41,7 +41,7 @@ from .titles import (
 )
 from .words import load_word_preferences, normalize_word_forms
 
-__version__ = "0.1.0a18"
+__version__ = "0.1.0a19"
 
 __all__ = [
     "ProtectedSpan",
