@@ -85,6 +85,8 @@ legislators = load_officeholder_group(
 The state-legislature group selects the snapshot for the supplied date.
 The 2024-2026 snapshot applies through Nov. 3, 2026, and the 2026-2028
 snapshot applies from Nov. 4, 2026, through Nov. 7, 2028.
+Within that term, state-group lookups retain David Borrero and Alex Rizo
+through April 4, 2027. HD 111 and HD 112 first appear vacant on April 5.
 `load_officeholder_group()` raises `OfficeholderBookStaleError` starting
 Nov. 8, 2028, until the next roster is adjudicated and loaded.
 

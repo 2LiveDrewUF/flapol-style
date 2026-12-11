@@ -459,13 +459,13 @@ look tidier than it was.
 
 ## D-030 — Date the HD 111 and HD 112 vacancies
 
-- Drew confirmed on Nov. 23 that David Borrero and Alex Rizo resigned their
-  House seats effective Nov. 20 to run for SD 39. Use Nov. 20 as the first
-  vacant date for both seats. Preserve the Nov. 4–19 roster for dated copy.
-- The elections records verify candidacy. Drew supplied the effective dates.
-  SD 39 remains vacant until a successor takes office. A later roster refresh
-  must reconcile a changed occupant against the effective date before using
-  it in dated lookups.
+- Corrected Dec. 11, 2026. Releases a17 and a18 used the Nov. 20 submission
+  date as the vacancy date. Executive Orders 26-257 and 26-258 establish
+  that both resignations take effect April 5, 2027.
+- For the 2026–28 term, resolve David Borrero (HD 111) and Alex Rizo (HD 112)
+  through April 4. Begin both House vacancies on April 5. Use the explicit
+  officeholder as-of date. The existing SD 39 vacancy has its own timeline.
+  See [rule sources](docs/RULE_SOURCES.md#public-officeholder-identity-book).
 
 ## D-031 — Admit four body rules for a17
 

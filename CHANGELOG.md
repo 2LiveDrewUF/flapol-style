@@ -4,6 +4,12 @@ This project follows semantic versioning. Release tags use a `v` prefix; the
 Python distribution exposes the corresponding PEP 440 version without that
 prefix.
 
+## Unreleased
+
+- Correct the HD 111 and HD 112 vacancy date to April 5, 2027. David
+  Borrero and Alex Rizo remain sitting representatives through April 4.
+  Versions a17 and a18 used the Nov. 20, 2026 filing date.
+
 ## 0.1.0a18 — 2026-11-30
 
 - Capitalize `Chief of Staff` and `Deputy Chief of Staff` in body narration,

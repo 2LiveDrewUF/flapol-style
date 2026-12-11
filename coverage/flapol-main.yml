@@ -186,7 +186,7 @@ public-officeholder-base:
   contexts: [identity-context]
   protected_regions: not_applicable
   caller_context: explicit_as_of_date
-  notes: State legislative terms have dated snapshots, including the Nov. 20, 2026 House resignations, source-derived aliases and exact-identity familiar-name preferences.
+  notes: State legislative terms have dated snapshots, including the April 5, 2027 effective date for the HD 111 and HD 112 vacancies, source-derived aliases and exact-identity familiar-name preferences.
   implementations: [python/flapol_style/data/officeholders.json, python/flapol_style/data/officeholder_name_preferences.json, python/flapol_style/officeholders.py, scripts/refresh_officeholder_book.py]
 unauthorized-bold-removal:
   documented: true

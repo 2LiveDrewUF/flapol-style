@@ -514,22 +514,42 @@ def state_legislature_group(
 
 
 def update_state_legislature(book: dict[str, object], group: dict[str, object]) -> None:
-    current = next(row for row in book["groups"] if row["id"] == STATE_LEGISLATURE_ID)
+    checked_on = group["verified_as_of"]
+    snapshots = book["groups"]
+    current = next(row for row in snapshots if row["id"] == STATE_LEGISLATURE_ID)
     # The source pages describe a term, but a midterm succession has its own
     # effective date. A lagging page must not restore a resigned member.
     if (current.get("valid_from") or "") > group["valid_from"]:
+        if checked_on < current["valid_from"]:
+            # The signed transition can be known before it takes effect.
+            # Compare a current roster page to the identities for its check date.
+            snapshots = book["previous_groups"]
+            current = next((row for row in snapshots
+                            if row["id"] == STATE_LEGISLATURE_ID
+                            and (row.get("valid_from") or "") <= checked_on < row["stale_from"]), None)
+            if current is None:
+                raise ValueError("no state roster snapshot for the refresh date")
+
         def occupants(snapshot):
             return {row["id"]: row["source_name"] for row in snapshot["entries"]}
 
         if (group["verified_as_of"] < current["verified_as_of"]
                 or occupants(current) != occupants(group)):
             raise ValueError("adjudicate the effective date of the state roster before refreshing")
-        group["valid_from"] = current["valid_from"]
+        for field in ("valid_from", "valid_through", "stale_from"):
+            group[field] = current[field]
+        # Keep the order establishing the date even after the chamber shows
+        # the corresponding open seat on its own roster.
+        dated_vacancies = {row["id"]: row for row in current["vacancies"]
+                           if "effective_date_authority" in row}
+        for vacancy in group["vacancies"]:
+            if prior := dated_vacancies.get(vacancy["id"]):
+                vacancy["source_id"] = prior["source_id"]
+                vacancy["effective_date_authority"] = prior["effective_date_authority"]
     if current.get("valid_from") != group["valid_from"]:
         book.setdefault("previous_groups", []).insert(0, current)
-    book["groups"][book["groups"].index(current)] = group
+    snapshots[snapshots.index(current)] = group
     source_ids = (STATE_HOUSE_SOURCE, STATE_SENATE_SOURCE)
-    checked_on = group["verified_as_of"]
     book["sources"] = [
         *(source for source in book["sources"] if source["id"] not in source_ids),
         *(source_record(source_id, checked_on) for source_id in source_ids),

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "book_id": "florida-public-officeholders",
-  "verified_as_of": "2026-11-23",
+  "verified_as_of": "2026-12-11",
   "sources": [
     {
       "id": "florida-governor",
@@ -99,14 +99,14 @@
       "checked_on": "2026-11-18"
     },
     {
-      "id": "florida-sd39-candidate-93328",
-      "url": "https://dos.elections.myflorida.com/candidates/CanDetail.asp?account=93328",
-      "checked_on": "2026-11-23"
+      "id": "florida-eo-26-257",
+      "url": "https://www.flgov.com/eog/sites/default/files/executive-orders/2026/EO%2026-257.pdf",
+      "checked_on": "2026-12-11"
     },
     {
-      "id": "florida-sd39-candidate-93330",
-      "url": "https://dos.elections.myflorida.com/candidates/CanDetail.asp?account=93330",
-      "checked_on": "2026-11-23"
+      "id": "florida-eo-26-258",
+      "url": "https://www.flgov.com/eog/sites/default/files/executive-orders/2026/EO%2026-258.pdf",
+      "checked_on": "2026-12-11"
     }
   ],
   "groups": [
@@ -1149,8 +1149,8 @@
     },
     {
       "id": "florida-state-legislature",
-      "verified_as_of": "2026-11-23",
-      "valid_from": "2026-11-20",
+      "verified_as_of": "2026-12-11",
+      "valid_from": "2027-04-05",
       "valid_through": "2028-11-07",
       "stale_from": "2028-11-08",
       "entries": [
@@ -3651,8 +3651,8 @@
           "chamber": "house",
           "district": 111,
           "status": "vacant",
-          "source_id": "florida-sd39-candidate-93328",
-          "effective_date_authority": "Florida Politics owner confirmation, 2026-11-23"
+          "source_id": "florida-eo-26-257",
+          "effective_date_authority": "Executive Order 26-257"
         },
         {
           "id": "fl-house-112",
@@ -3661,8 +3661,8 @@
           "chamber": "house",
           "district": 112,
           "status": "vacant",
-          "source_id": "florida-sd39-candidate-93330",
-          "effective_date_authority": "Florida Politics owner confirmation, 2026-11-23"
+          "source_id": "florida-eo-26-258",
+          "effective_date_authority": "Executive Order 26-258"
         }
       ]
     }
@@ -3672,8 +3672,8 @@
       "id": "florida-state-legislature",
       "verified_as_of": "2026-11-13",
       "valid_from": "2026-11-04",
-      "valid_through": "2026-11-19",
-      "stale_from": "2026-11-20",
+      "valid_through": "2027-04-04",
+      "stale_from": "2027-04-05",
       "entries": [
         {
           "id": "fl-senate-1",

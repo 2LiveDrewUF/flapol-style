@@ -529,15 +529,22 @@ class LegislatorStyleTests(unittest.TestCase):
         self.assertEqual(len(result.findings), 1)
         self.assertIn("as a Representative", result.findings[0].suggestion)
 
-    def test_house_resignations_end_title_normalization_on_effective_date(self):
+    def test_house_resignations_preserve_serving_titles_after_filing(self):
         for name in ("Alex Rizo", "David Borrero"):
             source = f"Representative {name} spoke."
-            self.assertEqual(apply_main_style(source, officeholder_as_of=date(2026, 11, 19)),
-                             f"Rep. {name} spoke.")
-            after = apply_main_style_with_report(source, officeholder_as_of=date(2026, 11, 20))
-            self.assertEqual(after.text, source)
-            self.assertFalse(after.changes)
-            self.assertTrue(after.findings)
+            for day in (date(2026, 11, 19), date(2026, 11, 20), date(2026, 12, 9), date(2026, 12, 11)):
+                with self.subTest(name=name, as_of=day):
+                    result = apply_main_style_with_report(source, publication_date=date(2027, 4, 5),
+                                                          officeholder_as_of=day)
+                    self.assertEqual(result.text, f"Rep. {name} spoke.")
+                    self.assertFalse(result.findings)
+
+    def test_house_vacancy_dates_do_not_bypass_congressional_staleness(self):
+        for day in (date(2027, 4, 4), date(2027, 4, 5)):
+            with self.subTest(as_of=day), self.assertRaises(OfficeholderBookStaleError) as raised:
+                apply_main_style("Representative Alex Rizo spoke.", publication_date=date(2026, 12, 11),
+                                 officeholder_as_of=day)
+            self.assertEqual(raised.exception.group_id, "florida-congressional-delegation")
 
     def test_legacy_call_without_identity_date_does_not_infer_a_mode(self):
         self.assertEqual(

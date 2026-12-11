@@ -70,30 +70,47 @@ class OfficeholderBookTests(unittest.TestCase):
             )
             self.assertEqual(districts, list(range(1, seat_count + 1)))
 
-    def test_sd39_candidates_leave_the_house_on_november_20(self):
+    def test_house_vacancies_start_on_april_5_and_sd39_is_already_vacant(self):
         group_id = "florida-state-legislature"
-        before = load_officeholder_group(group_id, as_of=date(2026, 11, 19))
-        after = load_officeholder_group(group_id, as_of=date(2026, 11, 20))
-        names = {"David Borrero", "Alex Rizo"}
-        self.assertEqual({r["name"] for r in before["entries"] if r["name"] in names}, names)
-        self.assertFalse(names.intersection(r["name"] for r in after["entries"]))
+        seats = {"fl-house-111": "David Borrero", "fl-house-112": "Alex Rizo"}
+        for day in (date(2026, 11, 19), date(2026, 11, 20), date(2026, 12, 11), date(2027, 4, 4)):
+            with self.subTest(day=day):
+                before = load_officeholder_group(group_id, as_of=day)
+                self.assertEqual({r["id"]: r["name"] for r in before["entries"] if r["id"] in seats}, seats)
+                self.assertEqual({r["id"] for r in before["vacancies"]}, {"fl-senate-39"})
+                self.assertEqual(before["valid_through"], "2027-04-04")
+        after = load_officeholder_group(group_id, as_of=date(2027, 4, 5))
+        self.assertFalse(set(seats).intersection(r["id"] for r in after["entries"]))
         self.assertEqual(len(after["entries"]), 157)
         self.assertEqual({r["id"] for r in after["vacancies"]},
                          {"fl-house-111", "fl-house-112", "fl-senate-39"})
-        self.assertEqual(before["valid_through"], "2026-11-19")
-        self.assertEqual(after["valid_from"], "2026-11-20")
+        self.assertEqual(after["valid_from"], "2027-04-05")
 
     def test_state_refresh_preserves_midterm_boundary_and_rejects_obsolete_members(self):
         book = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-        current = load_officeholder_group("florida-state-legislature", as_of=date(2026, 11, 23))
+        current = load_officeholder_group("florida-state-legislature", as_of=date(2027, 4, 5))
         old = load_officeholder_group("florida-state-legislature", as_of=date(2026, 11, 19))
-        old["verified_as_of"] = "2026-11-24"
+        premature = dict(current, valid_from="2026-11-04", verified_as_of="2026-12-12")
+        with self.assertRaisesRegex(ValueError, "adjudicate the effective date"):
+            REFRESH["update_state_legislature"](book, premature)
+        old.update(valid_through="2028-11-07", stale_from="2028-11-08", verified_as_of="2026-12-12")
+        REFRESH["update_state_legislature"](book, old)
+        self.assertEqual(old["valid_through"], "2027-04-04")
+        self.assertIn(old, book["previous_groups"])
+        self.assertIn(current, book["groups"])
+        old = dict(old, verified_as_of="2027-04-06")
         with self.assertRaisesRegex(ValueError, "adjudicate the effective date"):
             REFRESH["update_state_legislature"](book, old)
-        current.update(valid_from="2026-11-04", verified_as_of="2026-11-24")
+        current.update(valid_from="2026-11-04", verified_as_of="2027-04-06")
+        for vacancy in current["vacancies"]:
+            if vacancy["chamber"] == "house":
+                vacancy.pop("effective_date_authority")
+                vacancy["source_id"] = "florida-house-2026-2028"
         history = list(book["previous_groups"])
         REFRESH["update_state_legislature"](book, current)
-        self.assertEqual(current["valid_from"], "2026-11-20")
+        self.assertEqual(current["valid_from"], "2027-04-05")
+        self.assertEqual({v["source_id"] for v in current["vacancies"] if v["chamber"] == "house"},
+                         {"florida-eo-26-257", "florida-eo-26-258"})
         self.assertEqual(book["previous_groups"], history)
 
     def test_state_legislature_changes_on_november_4(self):

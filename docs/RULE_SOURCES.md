@@ -290,13 +290,14 @@ The Nov. 8, 2028, staleness gate is a backstop.
 Special elections, resignations, deaths and other changes can require an
 earlier refresh.
 
-Effective Nov. 20, 2026, House Districts 111 (David Borrero) and 112 (Alex
-Rizo) are vacant. The Florida Politics owner confirmed both effective dates
-on Nov. 23. The Division of Elections records establish the SD 39 candidacies
-of [Borrero](https://dos.elections.myflorida.com/candidates/CanDetail.asp?account=93328)
-and [Rizo](https://dos.elections.myflorida.com/candidates/CanDetail.asp?account=93330).
-The effective dates come from the owner's confirmation. The House directory
-still listed both at review. Earlier as-of dates retain both House identities.
+David Borrero (HD 111) and Alex Rizo (HD 112) submitted their resignations
+on Nov. 20, 2026. Both remain House members through April 4, 2027.
+The orders specify April 5, 2027 as the effective date for both vacancies.
+Florida law dates each vacancy to the effective date in the resignation
+letter. The SD 39 vacancy is independent.
+[EO 26-257](https://www.flgov.com/eog/sites/default/files/executive-orders/2026/EO%2026-257.pdf),
+[EO 26-258](https://www.flgov.com/eog/sites/default/files/executive-orders/2026/EO%2026-258.pdf),
+[§ 99.012(3)(f), Fla. Stat.](https://www.flsenate.gov/Laws/Statutes/2026/99.012).
 
 The Nov. 5, 2026, Florida Politics owner guidance omits middle initials from
 primary names in the refreshed state roster. The roster preserves the
