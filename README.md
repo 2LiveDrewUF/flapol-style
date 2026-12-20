@@ -14,11 +14,42 @@ It may use behavior observed in Drew-owned newsroom applications as
 implementation evidence, but it does not own those applications or their
 migration work.
 
-In particular, Streamlet does not currently depend on this package. Any future
-Streamlet integration, replacement of its internal formatter or retirement of
-legacy behavior belongs to the separately managed Newsroom Tools project and
-must be recorded there. This repository supplies a versioned dependency that
-Newsroom Tools and other consumers may choose to integrate.
+Consumers pin and test the package independently. Each application owns its
+formatter integration, review interface, migration and rollback.
+
+## Install a pinned release on your own machine
+
+The Python package runs offline with Python 3.10 or newer. It needs no API key,
+hosted account, private registry or model. Use a fresh virtual environment.
+The following commands use a POSIX shell. On Windows, create the environment
+with `py -3.12 -m venv .venv` and call `.venv\Scripts\python.exe` directly
+in place of `.venv/bin/python`.
+
+```sh
+git clone --branch v0.1.0a19 --single-branch https://github.com/2LiveDrewUF/flapol-style.git
+cd flapol-style
+git rev-parse HEAD
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/python -I -c "import flapol_style as f; assert f.__version__ == '0.1.0a19'; assert f.load_word_preferences() and f.load_capitalization_rules(); print(f.apply_main_style('Governor Alex Example spoke today.'))"
+```
+
+The pinned commit is `85363e055bcddbcbca007d2b3755f00d9dd9eeac`.
+Check it before installing. The isolated smoke test reads the installed
+registries. To prepare another machine without network access, build the wheel
+on the connected machine with `.venv/bin/python -m pip wheel --no-deps -w dist .`,
+record its SHA-256, transfer just that wheel, compare the digest, then install
+with `python -m pip install --no-index --no-deps path/to/the-wheel.whl` in
+the destination environment. Repeat the smoke test there.
+
+For reproducible dated copy, supply the publication date and the intended
+officeholder date explicitly. Keep review findings separate from approved
+changes. See the [API contract](docs/PYTHON_API.md) and
+[quotation policy](docs/QUOTE_POLICY.md). To roll back, switch the caller
+back to its previous verified environment and rerun its fixtures.
+Vale is a separate optional linter. The full contributor check uses Bash,
+Ruby, jq and Vale 3.17.1 with `bash scripts/verify.sh`. Check the output
+for the Vale fixture run. The Python smoke test alone does not run Vale.
 
 ## Status
 
