@@ -1,8 +1,24 @@
 # Changelog
 
-This project follows semantic versioning. Release tags use a `v` prefix; the
-Python distribution exposes the corresponding PEP 440 version without that
-prefix.
+Public tags use a v prefix. Python versions omit the prefix. See the
+[release channels](docs/VERSIONING.md) for date and maturity conventions.
+
+## 0.1.0a20 — 2026-12-30
+
+- Match Latin diacritics in dated legislator names, aliases and overlays.
+  Preserve the supplied spelling and flag missing, documented marks for
+  editorial review. Recognize María Elvira Salazar and Carlos A. Giménez
+  alongside their shorter roster names.
+- Offer sourced full-name spellings for current, incoming and former Florida
+  officeholders without assigning an office from the spelling evidence.
+- Stage the January congressional and Florida executive rosters in the
+  existing book. Add an opt-in Eastern time and separate confirmation for
+  each transition. No successor has been activated. Existing date-only
+  calls retain their adjudication gates.
+- Capitalize the standalone company name `NVIDIA` in body copy and headlines,
+  including possessives. Preserve quotations, literals and identifiers.
+- Expose the ISO release date as `__release_date__`. This final sequential
+  alpha precedes calendar versions and a separate untagged experimental channel.
 
 ## 0.1.0a19 — 2026-12-11
 

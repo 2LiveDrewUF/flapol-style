@@ -4,20 +4,28 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+import json
+from pathlib import Path
 import re
-from typing import Iterable
+from typing import Iterable, Iterator
+import unicodedata
 
-from .officeholders import load_officeholder_group
+from .officeholders import RosterAsOf, load_officeholder_group
 from .protected import find_protected_spans
 from .reporting import EditingSession, Finding, RuleSpec
 from .sentence_boundaries import starts_body_sentence
-from .titles import (
-    FULL_NAME_DISPLAY_PATTERN, named_entity_phrase_at,
-    nonlegislative_representative_at,
-)
+from .titles import named_entity_phrase_at, nonlegislative_representative_at
 
 
 _AUTHORITY = "Florida Politics owner ruling 2026-10-02"
+_ACCENT_DATA = Path(__file__).with_name("data") / "officeholder_diacritics.json"
+_ACCENT_RULE = RuleSpec(
+    "flapol.officeholders.name-diacritics",
+    "Florida Politics owner ruling 2026-12-29",
+    action="FLAG",
+    severity="warning",
+    speech_preserving=False,
+)
 _BEFORE_NAME_AUTHORITY = (
     "Florida Politics owner rulings 2026-10-02 and 2026-11-19"
 )
@@ -53,15 +61,22 @@ _JURISDICTION = r"(?:(?:Florida|U\.S\.|state)\s+)?"
 _GENERIC_SINGULAR_TITLE = r"(?i:Representative|Rep\.|Senator|Sen\.)"
 _GENERIC_PLURAL_TITLE = r"(?i:Representatives|Reps\.|Senators|Sens\.)"
 _GENERIC_JURISDICTION = r"(?:(?i:Florida|U\.S\.|state)\s+)?"
+# Keep the finding span intact for accented initials and combining marks.
+# This fallback supplies no identity evidence to the automatic rules.
+_NAME_TOKEN = (
+    r"(?:[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ\u0100-\u024f\u0300-\u036f'’\-]+|[A-Z]\.)"
+)
+_FULL_NAME = rf"{_NAME_TOKEN}(?:\s+(?:[A-Z]\.?\s+)?{_NAME_TOKEN})+"
+_DISPLAY_NAME = rf"(?:{_FULL_NAME}|\*\*{_FULL_NAME}\*\*)"
 _GENERIC_SINGULAR_RE = re.compile(
     rf"(?<![\w.])(?P<prefix>"
     rf"{_GENERIC_JURISDICTION}{_GENERIC_SINGULAR_TITLE})"
-    rf"(?=\s+(?P<name>{FULL_NAME_DISPLAY_PATTERN})(?:\b|(?<=\*\*)))"
+    rf"(?=\s+(?P<name>{_DISPLAY_NAME})(?![\w\u0300-\u036f]))"
 )
 _GENERIC_NAME_LIST = (
-    rf"{FULL_NAME_DISPLAY_PATTERN}"
-    rf"(?:\s*,\s*{FULL_NAME_DISPLAY_PATTERN})*"
-    rf"(?:\s*,?\s+and\s+{FULL_NAME_DISPLAY_PATTERN})"
+    rf"{_DISPLAY_NAME}"
+    rf"(?:\s*,\s*{_DISPLAY_NAME})*"
+    rf"(?:\s*,?\s+and\s+{_DISPLAY_NAME})"
 )
 _GENERIC_PLURAL_RE = re.compile(
     rf"(?<![\w.])(?P<prefix>"
@@ -116,8 +131,35 @@ class LegislatorContext:
     identities: tuple[LegislatorIdentity, ...]
 
 
+@dataclass(frozen=True)
+class _Spelling:
+    form: str
+    source: str
+    sitting_legislator: LegislatorIdentity | None
+
+
+@dataclass(frozen=True)
+class _DocumentRoster:
+    identities: tuple[LegislatorIdentity, ...]
+    spellings: dict[str, _Spelling]
+
+
+_LATIN_MARKS = re.compile(r"(?<=[a-z])[\u0300-\u036f]+")
+_WORD = re.compile(r"[\w\u0300-\u036f]+")
+_MARKDOWN_QUOTE = re.compile(r"(?m)^[ \t]*>[^\n]*(?:\n(?![ \t]*\r?$)[^\n]+)*")
+
+
+def _fold_accents(value: str) -> str:
+    """Compare Latin accents without transliterating or editing the source."""
+    value = value.casefold()
+    if value.isascii():
+        return value
+    decomposed = unicodedata.normalize("NFD", value)
+    return unicodedata.normalize("NFC", _LATIN_MARKS.sub("", decomposed))
+
+
 def _normalized_name(value: str) -> str:
-    return " ".join(value.replace("**", "").split()).casefold()
+    return _fold_accents(" ".join(value.replace("**", "").split()))
 
 
 def _token_kind(token: str) -> str:
@@ -151,14 +193,39 @@ def _conservative_name_variants(identity: LegislatorIdentity) -> tuple[str, ...]
     return tuple(sorted(variants, key=lambda value: (-len(value), value)))
 
 
-def _regex_name(value: str) -> str:
-    return r"\s+".join(re.escape(token) for token in value.split())
+def _source_name_pattern(variants: list[str], text: str) -> str:
+    """Match the actual spellings in this document on original coordinates."""
+    # Only expand words with observed accent variants. Match punctuation and
+    # hyphens literally and retain the ordinary flexible whitespace between words.
+    spellings: dict[str, set[str]] = {}
+    for word in set(_WORD.findall(text)):
+        if not word.isascii() and (key := _fold_accents(word)) != word.casefold():
+            spellings.setdefault(key, {key}).add(word)
+
+    def word_pattern(match: re.Match[str]) -> str:
+        forms = spellings.get(match[0])
+        if not forms:
+            return match[0]
+        return "(?:" + "|".join(map(re.escape, sorted(forms))) + ")"
+
+    folded = _normalized_name(text)
+    alternatives = [
+        r"\s+".join(_WORD.sub(word_pattern, re.escape(token)) for token in variant.split())
+        for variant in variants if variant in folded
+    ]
+    if not alternatives:
+        return r"(?!)"
+    # Reject partial surnames and unregistered generational suffixes.
+    return (
+        r"(?<![\w\u0300-\u036f-])(?:" + "|".join(alternatives)
+        + r")(?![\w\u0300-\u036f]|-\w|['’](?!s\b)\w|,?\s+(?:Jr|Sr|II|III|IV)\b)"
+    )
 
 
 class _IdentityResolver:
-    def __init__(self, identities: Iterable[LegislatorIdentity]):
+    def __init__(self, roster: _DocumentRoster, text: str):
         by_variant: dict[str, dict[tuple[str, str, str], LegislatorIdentity]] = {}
-        for identity in identities:
+        for identity in roster.identities:
             identity_key = (identity.name, identity.level, identity.chamber)
             for variant in _conservative_name_variants(identity):
                 by_variant.setdefault(_normalized_name(variant), {})[
@@ -175,31 +242,33 @@ class _IdentityResolver:
         )
         if not variants:
             raise ValueError("legislator identity context must not be empty")
-        alternatives = "|".join(_regex_name(variant) for variant in variants)
-        self.name_pattern = rf"(?:{alternatives})"
-        self.name_re = re.compile(
-            rf"(?<![\w])(?P<name>{self.name_pattern})(?![\w])",
-            re.IGNORECASE,
-        )
+        self.name_pattern = _source_name_pattern(variants, text)
+        self.name_re = re.compile(rf"(?P<name>{self.name_pattern})", re.IGNORECASE)
+        self.spellings = roster.spellings
+        # Spelling evidence can include former and incoming officials. Only
+        # the separately compiled sitting roster can authorize a title.
+        all_forms = sorted(set(variants) | self.spellings.keys(), key=lambda v: (-len(v), v))
+        pattern = _source_name_pattern(all_forms, text)
+        self.occurrences = tuple(self._person_mentions(text, pattern))
 
     def lookup(self, value: str) -> tuple[LegislatorIdentity, ...]:
         return self._by_variant.get(_normalized_name(value), ())
 
-    def mentions(self, text: str) -> tuple[LegislatorIdentity, ...]:
+    @staticmethod
+    def _person_mentions(text: str, pattern: str) -> Iterator[re.Match[str]]:
         hard_protected = find_protected_spans(
             text, allow_balanced_quotations=True
         )
-        found: dict[tuple[str, str, str], LegislatorIdentity] = {}
         coordinated = re.compile(
-            rf"(?<![\w])(?:{self.name_pattern})(?:\s*,\s*(?:{self.name_pattern}))*"
-            rf"\s*,?\s+and\s+(?:{self.name_pattern})(?![\w])", re.IGNORECASE
+            rf"{pattern}(?:\s*,\s*{pattern})*"
+            rf"\s*,?\s+and\s+{pattern}", re.IGNORECASE
         )
         entity_lists = [
             match.span() for match in coordinated.finditer(text)
             if (named_entity_phrase_at(text, match.end(), name_words=2)
                 or nonlegislative_representative_at(text, match.start()))
         ]
-        for match in self.name_re.finditer(text):
+        for match in re.finditer(pattern, text, re.IGNORECASE):
             if _overlaps(match.start(), match.end(), hard_protected):
                 continue
             if (named_entity_phrase_at(text, match.start())
@@ -208,16 +277,25 @@ class _IdentityResolver:
                     or any(match.start() < end and start < match.end()
                            for start, end in entity_lists)):
                 continue
-            if _HISTORICAL_MENTION_RE.search(
-                text[max(0, match.start() - 64):match.start()]
+            yield match
+
+    def context(self) -> LegislatorContext:
+        found = {}
+        for match in self.occurrences:
+            records = self.lookup(match[0])
+            if len(records) != 1 or _HISTORICAL_MENTION_RE.search(
+                match.string[max(0, match.start() - 64):match.start()]
             ):
                 continue
-            records = self.lookup(match.group("name"))
-            if len(records) != 1:
-                continue
-            identity = records[0]
-            found[(identity.name, identity.level, identity.chamber)] = identity
-        return tuple(found.values())
+            person = records[0]
+            found[(person.name, person.level, person.chamber)] = person
+        levels = {identity.level for identity in found.values()}
+        mode = "unresolved"
+        if levels == {"state", "federal"}:
+            mode = "mixed"
+        elif levels:
+            mode = f"{next(iter(levels))}-only"
+        return LegislatorContext(mode, tuple(found.values()))
 
 
 def _overlaps(start: int, end: int, spans: Iterable[object]) -> bool:
@@ -247,54 +325,108 @@ def _title_names_entity(match: re.Match[str], text: str) -> bool:
 
 
 def _load_identities(
-    as_of: date,
+    as_of: date | RosterAsOf,
     overlays: Iterable[LegislatorIdentity],
-) -> tuple[LegislatorIdentity, ...]:
-    if type(as_of) is not date:
-        raise TypeError("as_of must be an explicit datetime.date")
-
+) -> _DocumentRoster:
+    data = json.loads(_ACCENT_DATA.read_text(encoding="utf-8"))
+    if data["schema_version"] != 1:
+        raise ValueError("unsupported officeholder diacritics schema")
+    by_person = {(row["id"], row["roster_name"]): row for row in data["entries"]}
     identities: list[LegislatorIdentity] = []
+    active = {}
     for group_id in (
         "florida-congressional-delegation",
         "florida-state-legislature",
     ):
         group = load_officeholder_group(group_id, as_of=as_of)
         for entry in group["entries"]:
-            identities.append(
-                LegislatorIdentity(
-                    name=entry["name"],
-                    aliases=tuple(entry.get("aliases", ())),
-                    level=entry["level"],
-                    chamber=entry["chamber"],
-                )
+            key = entry["id"], entry["name"]
+            row = by_person.get(key, {})
+            aliases = (*entry.get("aliases", ()), *row.get("aliases", ()))
+            person = LegislatorIdentity(
+                name=entry["name"],
+                aliases=tuple(dict.fromkeys(aliases)),
+                level=entry["level"],
+                chamber=entry["chamber"],
             )
+            identities.append(person)
+            active[key] = person
+
+    spellings = {}
+    for key, row in by_person.items():
+        # A later term can use a different documented primary name. Require
+        # the exact seat and roster spelling without importing a future slate.
+        sitting = active.get(key)
+        for name in row.get("alternate_roster_names", ()):
+            if (key[0], name) in active:
+                sitting = active[key[0], name]
+        for form in row["forms"]:
+            normalized = _normalized_name(form)
+            if normalized in spellings:
+                raise ValueError("ambiguous officeholder spelling evidence")
+            spellings[normalized] = _Spelling(form, row["source"], sitting)
 
     for overlay in overlays:
         if not isinstance(overlay, LegislatorIdentity):
             raise TypeError("legislator overlays must be LegislatorIdentity values")
         identities.append(overlay)
-    return tuple(identities)
+    return _DocumentRoster(tuple(identities), spellings)
 
 
 def resolve_legislator_context(
     text: str,
     *,
-    as_of: date,
+    as_of: date | RosterAsOf,
     overlays: Iterable[LegislatorIdentity] = (),
 ) -> LegislatorContext:
     """Resolve current lawmakers and the document's legislative level mode."""
-    resolver = _IdentityResolver(_load_identities(as_of, overlays))
-    identities = resolver.mentions(text)
-    levels = {identity.level for identity in identities}
-    if levels == {"state"}:
-        mode = "state-only"
-    elif levels == {"federal"}:
-        mode = "federal-only"
-    elif levels == {"state", "federal"}:
-        mode = "mixed"
-    else:
-        mode = "unresolved"
-    return LegislatorContext(mode=mode, identities=identities)
+    resolver = _IdentityResolver(_load_identities(as_of, overlays), text)
+    return resolver.context()
+
+
+def _accent_suggestion(original: str, documented: str) -> str | None:
+    """Add missing documented marks only. Keep case, whitespace and other marks."""
+    # Keep even decomposed marks intact when another letter needs an accent.
+    parts = re.findall(r"\s+|[^\s][\u0300-\u036f]*", original)
+    if len(parts) != len(documented):
+        return None
+    result = []
+    for char, preferred in zip(parts, documented):
+        if char.isascii() and not preferred.isascii() and char.lower() == _fold_accents(preferred):
+            char = preferred.upper() if char.isupper() else preferred.lower()
+        result.append(char)
+    suggestion = "".join(result)
+    return suggestion if suggestion != original else None
+
+
+def _accent_findings(session: EditingSession, resolver: _IdentityResolver) -> Iterator[Finding]:
+    protected = find_protected_spans(session.text)
+    blocks = tuple(_MARKDOWN_QUOTE.finditer(session.text))
+    for match in resolver.occurrences:
+        if _overlaps(match.start(), match.end(), protected):
+            continue
+        if any(match.start() < block.end() and block.start() < match.end() for block in blocks):
+            continue
+        original = match[0]
+        evidence = resolver.spellings.get(_normalized_name(original))
+        if not evidence:
+            continue
+        records = resolver.lookup(original)
+        if records and records != (evidence.sitting_legislator,):
+            continue
+        suggestion = _accent_suggestion(original, evidence.form)
+        if suggestion:
+            start, end = session.source_span(*match.span())
+            yield Finding(
+                rule_id=_ACCENT_RULE.rule_id,
+                action=_ACCENT_RULE.action,
+                found=original,
+                suggestion=suggestion,
+                source_start=start,
+                source_end=end,
+                severity=_ACCENT_RULE.severity,
+                authority=f"{_ACCENT_RULE.authority} | {evidence.source}",
+            )
 
 
 def _chamber_from_title(title: str) -> str:
@@ -399,7 +531,10 @@ def _collect_before_name_findings(
         # The name-shaped fallback can stop before a registered quoted
         # nickname or other punctuation within a full name.
         registered = singular_pattern.match(session.text, match.start())
-        if registered and registered.end("name") > match.end("name"):
+        if registered and (
+            registered.end("name") > match.end("name")
+            or session.text[registered.end("name"):match.end("name")] in ("'s", "’s")
+        ):
             if _overlaps(registered.start(), registered.end("name"), hard_protected):
                 continue
             match = registered
@@ -519,21 +654,12 @@ def _collect_attribution_findings(
 def apply_legislator_rules_to_session(
     session: EditingSession,
     *,
-    as_of: date,
+    as_of: date | RosterAsOf,
     overlays: Iterable[LegislatorIdentity] = (),
 ) -> tuple[Finding, ...]:
     """Apply identity-proven title forms and return unresolved findings."""
-    resolver = _IdentityResolver(_load_identities(as_of, overlays))
-    identities = resolver.mentions(session.text)
-    levels = {identity.level for identity in identities}
-    if levels == {"state"}:
-        mode = "state-only"
-    elif levels == {"federal"}:
-        mode = "federal-only"
-    elif levels == {"state", "federal"}:
-        mode = "mixed"
-    else:
-        mode = "unresolved"
+    resolver = _IdentityResolver(_load_identities(as_of, overlays), session.text)
+    mode = resolver.context().mode
 
     name_display = (
         rf"(?:\*\*(?:{resolver.name_pattern})\*\*|"
@@ -545,6 +671,7 @@ def apply_legislator_rules_to_session(
         re.IGNORECASE,
     )
     findings = [
+        *_accent_findings(session, resolver),
         *_collect_before_name_findings(session, resolver, singular_pattern),
         *_collect_attribution_findings(session, mode),
     ]

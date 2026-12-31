@@ -53,6 +53,16 @@ def _exact_patterns() -> tuple[tuple[re.Pattern[str], dict[str, str]], ...]:
         reverse=True,
     )
     for record in records:
+        if record["id"] == "nvidia":
+            # ASCII case variants only. Leave handles, paths, domains and
+            # compound identifiers alone, even outside explicit code spans.
+            name = re.escape(record["from"])
+            pattern = re.compile(
+                rf"(?<![\w.@#$/\\-])(?<!\w['’])(?ai:{name})"
+                r"(?![\w@/\\-]|\.\w|['’](?!s\b)\w)"
+            )
+            compiled.append((pattern, record))
+            continue
         suffix = (
             _STAFF_FUNCTION_SUFFIX if record["id"] in _CHIEF_OF_STAFF_IDS else ""
         )
@@ -119,17 +129,35 @@ _FOLLOWED_BY_FULL_NAME_RE = re.compile(
 )
 
 
-def apply_capitalization_rules_to_session(session: EditingSession) -> None:
+def _inside_unclosed_code(text: str, start: int) -> bool:
+    """Treat an unmatched backtick run earlier on this line as literal."""
+    line_start = text.rfind("\n", 0, start) + 1
+    delimiter = None
+    for run in re.finditer(r"`+", text[line_start:start]):
+        if delimiter is None:
+            delimiter = run.group()
+        elif run.group() == delimiter:
+            delimiter = None
+    return delimiter is not None
+
+
+def apply_exact_capitalization_to_session(
+    session: EditingSession, *, headline: bool = False
+) -> None:
     quote_blocks = tuple(_MARKDOWN_QUOTE_RE.finditer(session.text))
     for pattern, record in _EXACT_PATTERNS:
+        if headline and record["id"] != "nvidia":
+            continue
         replacement = record["to"]
-        if record["id"] in _CHIEF_OF_STAFF_IDS:
-            def chief_of_staff_replacement(match: re.Match[str], _text: str) -> str | None:
+        if record["id"] in _CHIEF_OF_STAFF_IDS or record["id"] == "nvidia":
+            def outside_block_quotes(match: re.Match[str], text: str) -> str | None:
                 if any(block.start() <= match.start() < block.end() for block in quote_blocks):
+                    return None
+                if record["id"] == "nvidia" and _inside_unclosed_code(text, match.start()):
                     return None
                 return record["to"]
 
-            replacement = chief_of_staff_replacement
+            replacement = outside_block_quotes
         session.replace_pattern(
             RuleSpec(
                 rule_id=f"flapol.capitalization.{record['id']}",
@@ -139,6 +167,10 @@ def apply_capitalization_rules_to_session(session: EditingSession) -> None:
             pattern,
             replacement,
         )
+
+
+def apply_capitalization_rules_to_session(session: EditingSession) -> None:
+    apply_exact_capitalization_to_session(session)
     for pattern, record in _BEFORE_NAME_PATTERNS:
         def before_name_replacement(match: re.Match[str], text: str) -> str | None:
             # An exact title owns its full phrase, including its quote policy.

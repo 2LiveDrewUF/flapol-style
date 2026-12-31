@@ -26,16 +26,16 @@ with `py -3.12 -m venv .venv` and call `.venv\Scripts\python.exe` directly
 in place of `.venv/bin/python`.
 
 ```sh
-git clone --branch v0.1.0a19 --single-branch https://github.com/2LiveDrewUF/flapol-style.git
+git clone --branch v0.1.0a20 --single-branch https://github.com/2LiveDrewUF/flapol-style.git
 cd flapol-style
 git rev-parse HEAD
 python3 -m venv .venv
 .venv/bin/python -m pip install .
-.venv/bin/python -I -c "import flapol_style as f; assert f.__version__ == '0.1.0a19'; assert f.load_word_preferences() and f.load_capitalization_rules(); print(f.apply_main_style('Governor Alex Example spoke today.'))"
+.venv/bin/python -I -c "import flapol_style as f; assert f.__version__ == '0.1.0a20'; assert f.load_word_preferences() and f.load_capitalization_rules(); print(f.apply_main_style('Governor Alex Example spoke today.'))"
 ```
 
-The pinned commit is `85363e055bcddbcbca007d2b3755f00d9dd9eeac`.
-Check it before installing. The isolated smoke test reads the installed
+Compare the printed commit to the verified commit in the release notice
+before installing. The isolated smoke test reads the installed
 registries. To prepare another machine without network access, build the wheel
 on the connected machine with `.venv/bin/python -m pip wheel --no-deps -w dist .`,
 record its SHA-256, transfer just that wheel, compare the digest, then install
@@ -58,8 +58,8 @@ rule coverage. A rule is not considered implemented merely because the human
 guide discusses it. See `coverage/` for the implementation ledger and its
 separate documentation, detection, context and automatic-correction fields.
 
-The Python distribution is currently versioned `0.1.0a19`. Consumers can adopt
-the version by pinning its release tag.
+The Python distribution is `0.1.0a20` (Dec. 30, 2026), the last sequential
+alpha. Pin the verified release tag. See [release dates and channels](docs/VERSIONING.md).
 
 See `docs/RULE_SOURCES.md` for the provenance of automatic rules salvaged from
 the legacy formatter and `docs/SALVAGE_LEDGER.md` for accepted, deferred and

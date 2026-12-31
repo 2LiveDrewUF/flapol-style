@@ -7,6 +7,7 @@ import json
 from importlib.resources import files
 import re
 
+from .capitalization import apply_exact_capitalization_to_session
 from .dates import apply_month_capitalization_to_session
 from .numbers import (
     apply_number_sign_rules_to_session,
@@ -109,6 +110,10 @@ def _apply_sentence_case(
     def replace_word(match: re.Match[str], text: str) -> str | None:
         start, end = match.span()
         word = match.group(0)
+        # The company rule owns this token, including decisions to skip
+        # handles, domains and Markdown block quotations.
+        if re.search(r"(?ai:\bnvidia\b)", word):
+            return None
         if start > 0 and text[start - 1].isdigit():
             return None
         if _starts_sentence(text, start):
@@ -136,6 +141,7 @@ def apply_headline_rules_to_session(
 ) -> None:
     phrases = _normalize_preserve_phrases(preserve_phrases)
     apply_office_title_form_rules_to_session(session)
+    apply_exact_capitalization_to_session(session, headline=True)
     _apply_sentence_case(session, phrases)
     session.replace_pattern(_US_HEADLINE_RULE, _US_HEADLINE_RE, "U.S.")
     apply_month_capitalization_to_session(session)

@@ -1,6 +1,13 @@
 {
   "automatic_exact": [
     {
+      "id": "nvidia",
+      "from": "nvidia",
+      "to": "NVIDIA",
+      "authority": "Florida Politics owner ruling 2026-12-24",
+      "speech_preserving": false
+    },
+    {
       "id": "chief-of-staff-title",
       "from": "chief of staff",
       "to": "Chief of Staff",

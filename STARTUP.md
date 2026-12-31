@@ -22,9 +22,10 @@
 
 ## Current operating baseline
 
-- Package API version: `0.1.0a19`
+- Package API version: `0.1.0a20`
 - Current quote model: rule-level `speech_preserving`, false by default
-- Current release channel: annotated Git tag in the public GitHub repository
+- Public releases use annotated Git tags. See [calendar versions and
+  untagged experiments](docs/VERSIONING.md) for the 2027 convention.
 - Hosted services: none
 - Managed production systems: none
 - Downstream consumers: refresh the current owning-project inventory at every

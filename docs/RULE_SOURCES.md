@@ -204,6 +204,16 @@ officeholder identity. The rule skips ambiguous continuations such as
 Markdown block quotations and uses the ordinary literal and direct-quotation
 protections. Both rule IDs set `speech_preserving=False`.
 
+### NVIDIA
+
+After Phil flagged the capitalization, Drew confirmed on Dec. 24, 2026,
+that Florida Politics uses `NVIDIA` in body copy and headlines. The
+[house ruling](../DECISIONS.md#d-034--write-nvidia-in-all-caps) applies
+to the company name alone. Normalize ASCII case variants such as `Nvidia`
+and `nVidia` to `NVIDIA`. Keep the apostrophe and suffix in `NVIDIA’s`.
+Preserve quotations, Markdown block quotes, literals, handles, domains
+and hyphenated or embedded identifiers.
+
 ## Presentation bolding
 
 Florida Politics owner rulings on Aug. 18, 2026, establish body-copy bolding as
@@ -328,6 +338,35 @@ state offices results](https://floridaelectionwatch.gov/StateOffices/) checked
 Nov. 5, 2026. Article IV, section 5 of the [Florida
 Constitution](https://www.flsenate.gov/Laws/Constitution) sets the next
 executive term start on Jan. 5, 2027.
+
+### January standby check
+
+On Dec. 24, 2026, the Division of Elections'
+[House results](https://floridaelectionwatch.gov/FederalOffices/USRepresentative)
+matched all 27 contested districts in the incoming slate. The
+[District 10 record](https://dos.elections.myflorida.com/candidates/CanDetail.asp?account=89909)
+lists Maxwell Alejandro Frost as elected. The [Senate directory](https://www.senate.gov/states/FL/intro.htm)
+lists Rick Scott and Ashley Moody. The [Senate result](https://floridaelectionwatch.gov/FederalOffices/USSenator)
+also identifies Moody as the winner. The [state returns](https://floridaelectionwatch.gov/StateOffices/)
+confirm Byron Donalds and Bryan Avila and the three continuing Cabinet
+officers, James Uthmeier, Blaise Ingoglia and Wilton Simpson.
+
+The standby section reuses the dated incoming entries and pins each
+continuing seat by ID and name. The U.S. House term ends at noon Eastern
+Jan. 3. Florida's Article IV, section 5 specifies Jan. 5 without an hour.
+Require separate evidence of assumption of office before using either
+successor group. Election results alone do not satisfy D-018.
+
+## Officeholder diacritics
+
+Under Drew's Dec. 29, 2026 ruling (D-036), compare Latin accent variants
+for identity and offer missing marks only on documented full names in body
+narration. The [source review](OFFICEHOLDER_DIACRITICS.md) records the
+government, office and campaign sources for each spelling. The
+[registry](../python/flapol_style/data/officeholder_diacritics.json) also
+records the full congressional forms omitted from the sitting directory.
+The spelling rule is a `FLAG` with `speech_preserving=False`. It grants no
+new title action, quote access or roster activation.
 
 ## State and federal legislator titles
 

@@ -24,8 +24,11 @@ from .mechanics import normalize_mechanical_forms
 from .numbers import find_number_sign_flags, normalize_number_sign_forms
 from .officeholders import (
     OfficeholderBookStaleError,
+    RosterAsOf,
+    RosterConfirmation,
     list_officeholder_groups,
     load_officeholder_group,
+    preview_officeholder_transition,
 )
 from .presentation import (
     apply_presentation_style,
@@ -41,7 +44,8 @@ from .titles import (
 )
 from .words import load_word_preferences, normalize_word_forms
 
-__version__ = "0.1.0a19"
+__version__ = "0.1.0a20"
+__release_date__ = "2026-12-30"
 
 __all__ = [
     "ProtectedSpan",
@@ -53,6 +57,9 @@ __all__ = [
     "LegislatorContext",
     "LegislatorIdentity",
     "OfficeholderBookStaleError",
+    "RosterAsOf",
+    "RosterConfirmation",
+    "preview_officeholder_transition",
     "abbreviate_titles_before_names",
     "apply_main_style",
     "apply_main_style_with_report",
@@ -81,4 +88,5 @@ __all__ = [
     "RuleSpec",
     "transform_unprotected",
     "__version__",
+    "__release_date__",
 ]

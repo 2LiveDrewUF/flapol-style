@@ -1,6 +1,8 @@
 from datetime import date
 import pathlib
+import re
 import sys
+import unicodedata
 import unittest
 
 
@@ -14,6 +16,9 @@ from flapol_style import (
     apply_main_style_with_report,
     load_officeholder_group,
     resolve_legislator_context,
+)
+from flapol_style.legislators import (
+    _conservative_name_variants, _IdentityResolver, _load_identities,
 )
 
 
@@ -55,6 +60,106 @@ class LegislatorStyleTests(unittest.TestCase):
             result.text,
             "U.S. Rep. Darren Soto and U.S. Sen. Rick Scott spoke.",
         )
+
+    def test_diacritics_across_dated_rosters_and_aliases(self):
+        # Synthetic accents exercise matching, not preferred spellings.
+        for day in (date(2026, 10, 2), date(2026, 11, 5), date(2026, 12, 29)):
+            roster = _load_identities(day, ())
+            cases = []
+            for person in roster.identities:
+                for name in _conservative_name_variants(person):
+                    plain = "".join(
+                        c for c in unicodedata.normalize("NFD", name)
+                        if not unicodedata.combining(c)
+                    )
+                    marked = re.sub(
+                        "[aeiouAEIOU]", lambda m: m[0] + "\u0301", plain, count=1
+                    )
+                    for form in (name, plain, marked, unicodedata.normalize("NFC", marked)):
+                        cases.append((form, person))
+            resolver = _IdentityResolver(roster, "\n".join(name for name, _ in cases))
+            for name, person in cases:
+                with self.subTest(day=day, name=name):
+                    self.assertIsNotNone(resolver.name_re.fullmatch(name))
+                    self.assertEqual(resolver.lookup(name), (person,))
+
+    def test_diaz_balart_markdown_and_plain_copy_preserve_spelling(self):
+        day = date(2026, 12, 29)
+        for name in ("Mario Diaz-Balart", "Mario Díaz-Balart", "Mario Di\u0301az-Balart"):
+            for title in (f"U.S. Rep. {name}", f"**U.S. Rep. {name}**", f"U.S. Rep. **{name}**"):
+                with self.subTest(title=title):
+                    text = f"According to {title}."
+                    result = apply_main_style_with_report(text, officeholder_as_of=day)
+                    self.assertEqual((result.text, result.changes), (text, ()))
+                    if name == "Mario Diaz-Balart":
+                        finding, = result.findings
+                        self.assertEqual(finding.rule_id, "flapol.officeholders.name-diacritics")
+                        self.assertEqual(finding.suggestion, "Mario Díaz-Balart")
+                    else:
+                        self.assertFalse(result.findings)
+                    context = resolve_legislator_context(text, as_of=day)
+                    self.assertEqual(context.mode, "federal-only")
+                    person, = context.identities
+                    self.assertEqual((person.name, person.chamber), ("Mario Diaz-Balart", "house"))
+
+    def test_accented_lists_mixed_mode_and_original_offsets(self):
+        day = date(2026, 12, 29)
+        source = "Reps. Mario Di\u0301az-Balart and Carlos Giménez met Representative José Álvarez."
+        result = apply_main_style_with_report(source, officeholder_as_of=day)
+        self.assertEqual(result.text, "U.S. Reps. Mario Di\u0301az-Balart and Carlos Giménez met state Rep. José Álvarez.")
+        self.assertFalse(result.findings)
+        self.assertCountEqual([(e.before, e.after) for e in result.changes],
+                              [("Reps.", "U.S. Reps."), ("Representative", "state Rep.")])
+        for edit in result.changes:
+            self.assertEqual(source[edit.source_start:edit.source_end], edit.before)
+        again = apply_main_style_with_report(result.text, officeholder_as_of=day)
+        self.assertEqual((again.text, again.changes, again.findings), (result.text, (), ()))
+
+    def test_plain_input_matches_accented_roster_and_overlay_alias(self):
+        overlay = LegislatorIdentity("Test Person", "state", "house", ("José Muñoz",))
+        text = "Representative Johanna Lopez met Representative Jose Munoz."
+        result = self.apply(text, (overlay,))
+        self.assertEqual(result.text, "Rep. Johanna Lopez met Rep. Jose Munoz.")
+        finding, = result.findings
+        self.assertEqual(finding.suggestion, "Johanna López")
+
+    def test_accent_collisions_never_choose_a_person(self):
+        overlays = (LegislatorIdentity("Mario Díaz-Balart", "state", "house"),)
+        for name in ("Mario Díaz-Balart", "Mario Diaz-Balart", "Mario Di\u0301az-Balart"):
+            text = f"They invited Representative {name}."
+            result = self.apply(text, overlays)
+            self.assertEqual((result.text, result.changes), (text, ()))
+            finding, = result.findings
+            self.assertEqual(finding.found, f"Representative {name}")
+            self.assertEqual(text[finding.source_start:finding.source_end], finding.found)
+            self.assertEqual(resolve_legislator_context(text, as_of=AS_OF, overlays=overlays).mode,
+                             "unresolved")
+
+    def test_accents_do_not_override_chamber_or_extend_name_boundaries(self):
+        for phrase in ("Senator Mario Díaz-Balart", "Representative Mario Díaz-Balart-Smith",
+                       "Representative Mario Díaz Balart", "Representative Mario Díaz-Balártson",
+                       "Representative José Álvarex"):
+            with self.subTest(phrase=phrase):
+                text = phrase + " spoke."
+                result = self.apply(text)
+                self.assertEqual((result.text, result.changes), (text, ()))
+                finding, = result.findings
+                self.assertEqual(finding.found, phrase)
+
+    def test_accented_names_keep_quote_and_literal_limits(self):
+        phrase = "Representative Mario Díaz-Balart"
+        for left, right in (('"', '"'), ("“", "”")):
+            result = self.apply(f"{left}{phrase} spoke.{right}")
+            self.assertEqual(result.text, f"{left}Rep. Mario Díaz-Balart spoke.{right}")
+            edit, = result.changes
+            self.assertTrue(edit.speech_preserving)
+        for text in (f"'{phrase} spoke.'", f"“{phrase} spoke.", f"`{phrase}`",
+                     f"[link](<{phrase}>)", f"the {phrase} Memorial Library",
+                     "https://example.org/Mario-Díaz-Balart"):
+            with self.subTest(text=text):
+                result = self.apply(text)
+                self.assertEqual((result.text, result.changes, result.findings), (text, (), ()))
+                self.assertEqual(resolve_legislator_context(text, as_of=AS_OF).mode, "unresolved")
 
     def test_mixed_document_distinguishes_state_and_federal_lawmakers(self):
         source = (

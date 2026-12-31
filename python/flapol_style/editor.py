@@ -16,6 +16,7 @@ from .numbers import (
     apply_number_sign_rules_to_session,
     number_sign_flags_for_session,
 )
+from .officeholders import RosterAsOf
 from .reporting import EditingSession, EditResult
 from .titles import (
     apply_title_rules_to_session,
@@ -29,7 +30,7 @@ def apply_main_style_with_report(
     text: str,
     publication_date: date | None = None,
     *,
-    officeholder_as_of: date | None = None,
+    officeholder_as_of: date | RosterAsOf | None = None,
     legislator_overlays: Iterable[LegislatorIdentity] = (),
 ) -> EditResult:
     """Apply automatic main rules and return explainable edits and findings."""
@@ -72,7 +73,7 @@ def apply_main_style(
     text: str,
     publication_date: date | None = None,
     *,
-    officeholder_as_of: date | None = None,
+    officeholder_as_of: date | RosterAsOf | None = None,
     legislator_overlays: Iterable[LegislatorIdentity] = (),
 ) -> str:
     """Apply implemented automatic main-guide rules in a stable order.

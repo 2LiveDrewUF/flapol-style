@@ -44,6 +44,12 @@ document mode from lawmakers whose identities resolve in the copy:
 - **Unresolved:** no lawmaker identity resolves, or a relevant title-name form
   has ambiguous identity.
 
+D-036 compares names and aliases with Latin diacritics folded for lookup.
+An exact-looking spelling cannot break a collision. The same comparison
+applies to bare mentions, singular titles, lists and caller overlays.
+The [officeholder spelling finding](OFFICEHOLDER_DIACRITICS.md) has no
+authority to switch document mode or to add a legislator to the dated book.
+
 Institutional mentions such as `Florida Senate`, `U.S. Senate` or `House` do
 not establish a person's identity. Detection may inspect protected speech for
 the limited purpose of establishing who the document invokes, but it must not

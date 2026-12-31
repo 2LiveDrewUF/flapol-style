@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-29",
+  "entries": [
+    {
+      "id": "fl-lieutenant-governor",
+      "roster_name": "Bryan Avila",
+      "forms": ["Bryan Ávila"],
+      "source": "https://onefloridainauguration.com/about/"
+    },
+    {
+      "id": "fl-lieutenant-governor",
+      "roster_name": "Jeanette Nuñez",
+      "former": true,
+      "forms": ["Jeanette Nuñez", "Jeanette M. Nuñez"],
+      "source": "https://president.fiu.edu/about/president/"
+    },
+    {
+      "id": "us-house-fl-26",
+      "roster_name": "Mario Diaz-Balart",
+      "forms": ["Mario Díaz-Balart"],
+      "source": "https://mariodiazbalart.house.gov/about/biography"
+    },
+    {
+      "id": "us-house-fl-27",
+      "roster_name": "Maria Salazar",
+      "alternate_roster_names": ["Maria Elvira Salazar"],
+      "aliases": ["Maria Elvira Salazar"],
+      "forms": ["María Salazar", "María Elvira Salazar"],
+      "source": "https://salazar.house.gov/about/biography"
+    },
+    {
+      "id": "us-house-fl-28",
+      "roster_name": "Carlos Gimenez",
+      "aliases": ["Carlos A. Gimenez", "Carlos A Gimenez"],
+      "forms": ["Carlos Giménez", "Carlos A. Giménez", "Carlos A Giménez"],
+      "source": "https://gimenez.house.gov/press-releases?id=7EFA2421-AA70-4BBA-AAC8-80F03DF7A8C3"
+    },
+    {
+      "id": "fl-senate-36",
+      "roster_name": "Ileana Garcia",
+      "forms": ["Ileana García"],
+      "source": "https://www.miamidade.gov/commission/library/state-legislative-delegation-directory.pdf"
+    },
+    {
+      "id": "fl-senate-40",
+      "roster_name": "Ana Maria Rodriguez",
+      "forms": ["Ana María Rodríguez", "Ana Rodríguez"],
+      "source": "https://www.miamidade.gov/global/release-sp.page?Mduid_release=rel1769084717807212"
+    },
+    {
+      "id": "fl-house-46",
+      "roster_name": "Jose Alvarez",
+      "forms": ["José Álvarez"],
+      "source": "https://www.flsenate.gov/PublishedContent/Offices/Senator/SB_1180_SIGNED_eng___spa.pdf#page=3"
+    },
+    {
+      "id": "fl-house-106",
+      "roster_name": "Lucia Baez-Geller",
+      "forms": ["Lucia Báez-Geller"],
+      "source": "https://luciabaezgeller.com/"
+    },
+    {
+      "id": "fl-house-43",
+      "roster_name": "Johanna López",
+      "forms": ["Johanna López"],
+      "source": "https://www.flhouse.gov/Sections/Representatives/details.aspx?MemberId=4875&LegislativeTermId=91"
+    },
+    {
+      "id": "fl-house-64",
+      "roster_name": "Susan L. Valdés",
+      "forms": ["Susan L. Valdés", "Susan Valdés"],
+      "source": "https://www.flhouse.gov/Sections/Representatives/details.aspx?MemberId=4752&LegislativeTermId=91"
+    },
+    {
+      "id": "fl-house-106",
+      "roster_name": "Fabián Basabe",
+      "forms": ["Fabián Basabe"],
+      "source": "https://www.flhouse.gov/Sections/Representatives/details.aspx?MemberId=4900&LegislativeTermId=91"
+    }
+  ]
+}

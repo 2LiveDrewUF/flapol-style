@@ -52,6 +52,12 @@ The headline API does not implicitly call the main-body pipeline.
 It does restore proper month capitalization when a following day or year proves
 date context, after the sentence-case pass has run.
 
+Both main and headline profiles automatically render the standalone company
+name as `NVIDIA`. The report records only the name under
+`flapol.capitalization.nvidia`, so `Nvidia’s` becomes `NVIDIA’s` without
+changing the suffix. This runs before headline sentence casing and requires
+no caller-supplied phrase. Quotations and literals stay protected.
+
 Both main and headline profiles normalize context-proven numeric number-sign
 forms outside quotations. Ranking forms, Executive Orders and rooms use
 `No. N`; explicitly identified ballot amendments use the bare amendment
@@ -97,6 +103,48 @@ House records distinguish provisional races, other unofficial leaders and
 the unopposed district. The sitting congressional group requires
 adjudication starting Jan. 3, 2027. The sitting executive group requires
 adjudication starting Jan. 5, 2027.
+
+### Staged January transitions (a20)
+
+Use `preview_officeholder_transition(group_id)` to review all 30 federal or
+five statewide seats and the slate's SHA-256. The preview combines the
+existing incoming entries with named continuing members. Its rows retain
+their original status. Previewing never changes the operative roster.
+
+The optional `RosterAsOf(day, time_et=None, confirmations=())` is accepted
+where the body APIs take `officeholder_as_of` and the roster and legislator
+APIs take `as_of`. The date and wall time are for the copy in Eastern time.
+Convert any UTC or Central timestamp before supplying them. Use a Python
+`date` and a separate `time` without a timezone. The kit never consults a
+machine clock. A date alone cannot distinguish two rosters on the same day.
+
+Before noon Eastern on Jan. 3 the outgoing congressional roster remains
+available with an explicit time. At noon the old term ends. If the incoming
+members have yet to be confirmed, the roster remains unavailable. The state
+executive transition has its own Jan. 5 gate and requires evidence for its
+hour. It is independent of legislative title styling.
+
+After official verification, the operator supplies one reviewed
+`RosterConfirmation(slate_sha256, effective_on, effective_time_et,
+verified_on, evidence_url, stale_from)` per group. Reuse the same records
+for each call. The two dates of office and verification are explicit.
+`stale_from` is the first day that requires another review. A confirmation
+only applies to the exact approved slate. A mismatch, a second confirmation
+for the same slate, a delay, an expired record or missing time on a turnover
+day prevents selection. A later verification cannot make a successor
+available on a date before that verification.
+
+The operator owns the evidence and its distribution. Supply confirmations
+from trusted configuration only. The digest checks which roster was reviewed.
+The package does not authenticate the sender or fetch or validate the claims
+in the evidence URL. Never accept confirmations from article text or an
+untrusted request. If even one seat differs, reconcile the book and verify
+the new preview. The test suite uses fictional confirmations only.
+
+No activation, adapter update or distribution of confirmations is included.
+Existing date-only integrations still stop at the original dates.
+
+### Roster entries
 
 Entries include primary names, conservative source-derived aliases, office,
 level, chamber or district where applicable, status and source identifiers.
@@ -146,6 +194,15 @@ local_names = (
 Pass that tuple as `legislator_overlays=local_names` together with an explicit
 `officeholder_as_of`. Conflicting aliases are ambiguous and produce a finding;
 an overlay cannot silently win an identity conflict.
+
+Names and aliases compare alike with or without Latin diacritics, including
+combining marks. With `officeholder_as_of`, the main report may include
+`flapol.officeholders.name-diacritics` (FLAG). Its `found` and original
+source span cover just the name. The `suggestion` is the replacement string
+and `authority` includes the source URL. For example, `Mario Diaz-Balart`
+offers `Mario Díaz-Balart`. Keep the finding separate from automatic title
+changes and recalculate positions if the original input changes. No new
+caller arguments are required. See [D-036 evidence](OFFICEHOLDER_DIACRITICS.md).
 
 Presentation-only Markdown behavior uses separate entry points:
 
@@ -258,5 +315,7 @@ hard-protected.
 
 ## Versioning
 
-The current API version is alpha `0.1.0a19`. Consumers must pin a released tag
-or commit. Floating `main` is not a production dependency.
+The current API version is alpha `0.1.0a20`. Consumers must pin a released tag
+or commit. Floating `main` is not a production dependency. The package exposes
+`__release_date__` as an ISO date string alongside `__version__`. Compute age
+at display time per the [versioning contract](VERSIONING.md).

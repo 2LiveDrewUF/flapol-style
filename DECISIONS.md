@@ -482,3 +482,46 @@ references. Apply the complete title with its `of` lowercase. The stable
 `flapol.capitalization.deputy-chief-of-staff-title` rules are `AUTO_FIX` with
 `speech_preserving=False`. Ambiguous staff-function compounds, quotations
 (including Markdown block quotes) and literals remain protected.
+
+## D-034 — Write NVIDIA in all caps
+
+Drew confirmed the house spelling and requested enforcement on Dec. 24,
+2026. Use `NVIDIA` in body narration and headlines, including `NVIDIA’s`
+in the possessive. The complete company name is unambiguous in prose.
+`flapol.capitalization.nvidia` is an `AUTO_FIX` with
+`speech_preserving=False`. Preserve quotations, literal text and identifiers.
+
+## D-035 — Stage January officeholders separately from activation
+
+Accepted for a20 on Dec. 30, 2026. Drew requested a time-based handover with
+the old and new rosters retained in one file. D-018 and D-025 still require
+confirmation. The interface pairs an editorial date and Eastern
+wall time with a trusted operator's confirmation of the exact staged slate.
+The term boundary and the effective time of confirmed seating are separate.
+No access to the system clock, remote directory or article text determines
+activation. D-014 and the quotation rules remain unchanged.
+
+Only the interface and standby data ship. Neither slate is activated.
+
+## D-036 — Recognize accents and offer documented spellings
+
+Drew's Dec. 29, 2026 instruction distinguishes matching from correction.
+Use a diacritic-insensitive comparison for dated legislative identities.
+Require a unique result across the roster and overlays under D-014 and D-016.
+Keep supplied names intact. Offer documented missing marks through the
+main-profile `flapol.officeholders.name-diacritics` finding only.
+
+Preserve the distinction between spelling authority and office eligibility.
+Full-name evidence may include an incoming or former officeholder such as
+Bryan Ávila or Jeanette Nuñez. Only an exact seat and sitting roster name
+can receive an additional legislative alias. Keep D-018 and existing date,
+quotation and literal protections. See the [roster review](docs/OFFICEHOLDER_DIACRITICS.md).
+
+## D-037 — Date releases and separate experimental builds
+
+Drew approved a20 as the last sequential alpha on Dec. 30, 2026. Beginning
+in 2027, use the Eastern release date and a daily revision for alphas. Show
+the release date and relative age separately from roster verification dates.
+Experimental E builds are untagged, opt-in and pinned to exact artifacts.
+Keep them out of public upgrade recommendations. D-007 and D-023 still
+apply to every numbered public release. See [versioning](docs/VERSIONING.md).

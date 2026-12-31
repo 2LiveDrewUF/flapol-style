@@ -12,6 +12,11 @@ consumer deployment or migration.
 
 ## Preconditions
 
+- Use [D-037's calendar and channel rules](../docs/VERSIONING.md) from
+  2027 onward. Stop here for experimental E builds. They have no public
+  tag, general upgrade listing or numbered-release handoff.
+- Ensure the version and ISO release date in the package match the
+  changelog and the Eastern publication day.
 - Worktree scope is understood and contains no unrelated changes.
 - Local `main` is reconciled with `origin/main`.
 - Package version, changelog and public documentation agree.

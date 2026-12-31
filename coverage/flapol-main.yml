@@ -185,8 +185,8 @@ public-officeholder-base:
   auto_fix: false
   contexts: [identity-context]
   protected_regions: not_applicable
-  caller_context: explicit_as_of_date
-  notes: State legislative terms have dated snapshots, including the April 5, 2027 effective date for the HD 111 and HD 112 vacancies, source-derived aliases and exact-identity familiar-name preferences.
+  caller_context: explicit_as_of_date_or_roster_context
+  notes: State snapshots include the April 5, 2027 HD 111 and HD 112 vacancies and source-derived aliases. The January congressional and executive slates require separate confirmation and an explicit Eastern time on transition days.
   implementations: [python/flapol_style/data/officeholders.json, python/flapol_style/data/officeholder_name_preferences.json, python/flapol_style/officeholders.py, scripts/refresh_officeholder_book.py]
 unauthorized-bold-removal:
   documented: true
@@ -197,6 +197,15 @@ unauthorized-bold-removal:
   protected_regions: required
   caller_context: complete_approved_person_names
   implementations: [python/flapol_style/presentation.py]
+flapol.capitalization.nvidia:
+  documented: true
+  detected: true
+  detection_mode: python
+  auto_fix: true
+  contexts: [main, headline]
+  protected_regions: required
+  speech_preserving: false
+  implementations: [python/flapol_style/capitalization.py, python/flapol_style/headlines.py, python/flapol_style/data/capitalization.json]
 headline-full-names:
   documented: true
   detected: false
@@ -268,8 +277,17 @@ legislator-jurisdiction-scoping:
   auto_fix: true
   contexts: [main]
   protected_regions: required
-  notes: Mixed-document State/state casing follows sentence and paragraph position.
+  notes: Require a unique identity after Latin accent folding. Mixed-document State/state casing follows sentence and paragraph position.
   implementations: [python/flapol_style/legislators.py, docs/LEGISLATOR_STYLE_SCOPE.md]
+officeholder-name-diacritics:
+  documented: true
+  detected: true
+  detection_mode: python
+  auto_fix: false
+  contexts: [main]
+  protected_regions: required
+  notes: Offer only documented missing marks on full names with an explicit roster date. Spelling evidence confers no office.
+  implementations: [python/flapol_style/legislators.py, python/flapol_style/data/officeholder_diacritics.json]
 identity-backed-legislator-title-abbreviation:
   documented: true
   detected: true

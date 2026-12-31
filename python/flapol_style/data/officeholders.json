@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "book_id": "florida-public-officeholders",
-  "verified_as_of": "2026-12-11",
+  "verified_as_of": "2026-12-24",
   "sources": [
     {
       "id": "florida-governor",
@@ -107,8 +107,56 @@
       "id": "florida-eo-26-258",
       "url": "https://www.flgov.com/eog/sites/default/files/executive-orders/2026/EO%2026-258.pdf",
       "checked_on": "2026-12-11"
+    },
+    {
+      "id": "house-results-dec24",
+      "url": "https://floridaelectionwatch.gov/FederalOffices/USRepresentative",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "id": "house-10-dec24",
+      "url": "https://dos.elections.myflorida.com/candidates/CanDetail.asp?account=89909",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "id": "senate-directory-dec24",
+      "url": "https://www.senate.gov/states/FL/intro.htm",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "id": "senate-results-dec24",
+      "url": "https://floridaelectionwatch.gov/FederalOffices/USSenator",
+      "checked_on": "2026-12-24"
+    },
+    {
+      "id": "state-results-dec24",
+      "url": "https://floridaelectionwatch.gov/StateOffices/",
+      "checked_on": "2026-12-24"
     }
   ],
+  "standby": {
+    "florida-congressional-delegation": {
+      "checked_on": "2026-12-24",
+      "start": "2027-01-03",
+      "time_et": "12:00",
+      "sources": ["house-results-dec24", "house-10-dec24", "senate-directory-dec24", "senate-results-dec24"],
+      "continuing": {
+        "us-senate-fl-1": "Rick Scott",
+        "us-senate-fl-2": "Ashley Moody"
+      }
+    },
+    "florida-state-executive": {
+      "checked_on": "2026-12-24",
+      "start": "2027-01-05",
+      "time_et": null,
+      "sources": ["state-results-dec24"],
+      "continuing": {
+        "fl-attorney-general": "James Uthmeier",
+        "fl-chief-financial-officer": "Blaise Ingoglia",
+        "fl-agriculture-commissioner": "Wilton Simpson"
+      }
+    }
+  },
   "groups": [
     {
       "id": "florida-state-executive",
